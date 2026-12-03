@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LocalBeat//Hummingbird Club events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Live Music with Paul Lechner
+X-WR-TIMEZONE:America/Denver
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2026-12-26-17-00-223462@hummingbird.localbeat
+DTSTAMP:20261203T091743Z
+DTSTART:20261227T000000Z
+DTEND:20261227T030000Z
+SUMMARY:Live Music with Paul Lechner
+DESCRIPTION:Paul Lechner plays a solo set during Saturday dinner at the Hum
+ mingbird Club\, from 5 to 8 PM.\n\nReserve a table: https://evergreenhummi
+ ngbird.com/reservations
+LOCATION:Hummingbird Club\, 1338 County Rd 65\, Evergreen\, CO 80439
+URL:https://localbeatandy.github.io/ecd-events-widget/hummingbird/
+END:VEVENT
+END:VCALENDAR
