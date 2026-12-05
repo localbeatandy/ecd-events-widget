@@ -3,19 +3,19 @@ VERSION:2.0
 PRODID:-//LocalBeat//Hummingbird Club events//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Piano Night with Bill McKay
+X-WR-CALNAME:Dinner Music with Jon Lundberg
 X-WR-TIMEZONE:America/Denver
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:2026-12-05-17-00-662f10@hummingbird.localbeat
-DTSTAMP:20261205T014632Z
+DTSTAMP:20261205T180631Z
 DTSTART:20261206T000000Z
 DTEND:20261206T030000Z
-SUMMARY:Piano Night with Bill McKay
-DESCRIPTION:Bill McKay plays piano during Saturday dinner at the Hummingbir
- d Club\, from 5 to 8 PM.\n\nReserve a table: https://evergreenhummingbird.
- com/reservations
+SUMMARY:Dinner Music with Jon Lundberg
+DESCRIPTION:Jon Lundberg plays live music during dinner at the Hummingbird 
+ Club this Saturday\, December 5\, from 5 to 8 PM.\n\nReserve a table: http
+ s://evergreenhummingbird.com/reservations
 LOCATION:Hummingbird Club\, 1338 County Rd 65\, Evergreen\, CO 80439
 URL:https://localbeatandy.github.io/ecd-events-widget/hummingbird/
 END:VEVENT
