@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LocalBeat//Hummingbird Club events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:New Year's Eve "East Coast Ball Drop" Party
+X-WR-TIMEZONE:America/Denver
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2026-12-31-18-30-extra-94a580@hummingbird.localbeat
+DTSTAMP:20261205T214335Z
+DTSTART:20270101T013000Z
+DTEND:20270101T053000Z
+SUMMARY:New Year's Eve "East Coast Ball Drop" Party
+DESCRIPTION:Ring in New Year's Eve with Boogie Benefits (Boogie at the Barn
+ ) and the Hummingbird. Enjoy live music\, bottomless daiquiris\, Southern 
+ comfort food\, and fresh oysters.\n\nTickets: https://www.tickettailor.com
+ /events/boogieatthebarn/2567993
+LOCATION:Hummingbird Club\, 1338 County Rd 65\, Evergreen\, CO 80439
+URL:https://www.tickettailor.com/events/boogieatthebarn/2567993
+END:VEVENT
+END:VCALENDAR
