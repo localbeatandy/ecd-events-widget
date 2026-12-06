@@ -1836,6 +1836,31 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   if(e.target && e.target.id==='chipsel') toTop(); },true);
 })();</script>
+<script>(function(){
+/* Dec 6 (Andy): subtype chips inside each +/- group are ordered by the count shown, most to least.
+   Exceptions: "Exhibits" always first (Visual Arts); "Other" always last. Works on pipeline + tier3. */
+var box=document.getElementById('chips'); if(!box || !window.MutationObserver) return;
+function num(c){ var n=c.querySelector('.n'); return n?(parseInt(n.textContent,10)||0):0; }
+function sub(c){ var v=c.dataset.c||''; var i=v.lastIndexOf(' - '); return i>=0?v.slice(i+3):v; }
+function rank(c){ var s=sub(c); return s==='Exhibits'?0:(s==='Other'?2:1); }
+var busy=false;
+function sortGroups(){
+  if(busy) return; busy=true;
+  try{
+    [].forEach.call(box.querySelectorAll('.sportgrp'),function(g){
+      var kids=[].slice.call(g.children).filter(function(c){ return c.classList.contains('chip') && !c.classList.contains('sghead'); });
+      if(kids.length<2) return;
+      var want=kids.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){
+        return (rank(a.c)-rank(b.c)) || (num(b.c)-num(a.c)) || (a.i-b.i); }).map(function(o){return o.c;});
+      var same=want.every(function(c,i){ return c===kids[i]; });
+      if(!same) want.forEach(function(c){ g.appendChild(c); });
+    });
+  }catch(x){}
+  busy=false;
+}
+new MutationObserver(function(){ setTimeout(sortGroups,0); }).observe(box,{childList:true,subtree:true,characterData:true});
+setTimeout(sortGroups,0);
+})();</script>
 </template>
 <template id="evtpl-list">
 <meta charset="utf-8"><script>(function(){function f(){var on=false;try{on=parent!==window&&parent.document.documentElement.classList.contains('fit');}catch(e){}
@@ -2863,6 +2888,31 @@ document.addEventListener('click',function(e){
   if(e.target.closest && e.target.closest('#chips [data-c], #clear')) toTop(); },true);
 document.addEventListener('change',function(e){
   if(e.target && e.target.id==='chipsel') toTop(); },true);
+})();</script>
+<script>(function(){
+/* Dec 6 (Andy): subtype chips inside each +/- group are ordered by the count shown, most to least.
+   Exceptions: "Exhibits" always first (Visual Arts); "Other" always last. Works on pipeline + tier3. */
+var box=document.getElementById('chips'); if(!box || !window.MutationObserver) return;
+function num(c){ var n=c.querySelector('.n'); return n?(parseInt(n.textContent,10)||0):0; }
+function sub(c){ var v=c.dataset.c||''; var i=v.lastIndexOf(' - '); return i>=0?v.slice(i+3):v; }
+function rank(c){ var s=sub(c); return s==='Exhibits'?0:(s==='Other'?2:1); }
+var busy=false;
+function sortGroups(){
+  if(busy) return; busy=true;
+  try{
+    [].forEach.call(box.querySelectorAll('.sportgrp'),function(g){
+      var kids=[].slice.call(g.children).filter(function(c){ return c.classList.contains('chip') && !c.classList.contains('sghead'); });
+      if(kids.length<2) return;
+      var want=kids.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){
+        return (rank(a.c)-rank(b.c)) || (num(b.c)-num(a.c)) || (a.i-b.i); }).map(function(o){return o.c;});
+      var same=want.every(function(c,i){ return c===kids[i]; });
+      if(!same) want.forEach(function(c){ g.appendChild(c); });
+    });
+  }catch(x){}
+  busy=false;
+}
+new MutationObserver(function(){ setTimeout(sortGroups,0); }).observe(box,{childList:true,subtree:true,characterData:true});
+setTimeout(sortGroups,0);
 })();</script>
 </template>
 <template id="evtpl-cal">
@@ -3932,6 +3982,31 @@ document.addEventListener('click',function(e){
   if(e.target.closest && e.target.closest('#chips [data-c], #clear')) toTop(); },true);
 document.addEventListener('change',function(e){
   if(e.target && e.target.id==='chipsel') toTop(); },true);
+})();</script>
+<script>(function(){
+/* Dec 6 (Andy): subtype chips inside each +/- group are ordered by the count shown, most to least.
+   Exceptions: "Exhibits" always first (Visual Arts); "Other" always last. Works on pipeline + tier3. */
+var box=document.getElementById('chips'); if(!box || !window.MutationObserver) return;
+function num(c){ var n=c.querySelector('.n'); return n?(parseInt(n.textContent,10)||0):0; }
+function sub(c){ var v=c.dataset.c||''; var i=v.lastIndexOf(' - '); return i>=0?v.slice(i+3):v; }
+function rank(c){ var s=sub(c); return s==='Exhibits'?0:(s==='Other'?2:1); }
+var busy=false;
+function sortGroups(){
+  if(busy) return; busy=true;
+  try{
+    [].forEach.call(box.querySelectorAll('.sportgrp'),function(g){
+      var kids=[].slice.call(g.children).filter(function(c){ return c.classList.contains('chip') && !c.classList.contains('sghead'); });
+      if(kids.length<2) return;
+      var want=kids.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){
+        return (rank(a.c)-rank(b.c)) || (num(b.c)-num(a.c)) || (a.i-b.i); }).map(function(o){return o.c;});
+      var same=want.every(function(c,i){ return c===kids[i]; });
+      if(!same) want.forEach(function(c){ g.appendChild(c); });
+    });
+  }catch(x){}
+  busy=false;
+}
+new MutationObserver(function(){ setTimeout(sortGroups,0); }).observe(box,{childList:true,subtree:true,characterData:true});
+setTimeout(sortGroups,0);
 })();</script>
 </template>
 <script>
