@@ -1090,7 +1090,7 @@ function fmtWhen(e){
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ---------- filter state ---------- */
-const S={ q:'', preset:'7', from:null, to:null, cats:new Set(["Music", "Food & Drink", "Visual Arts", "Holidays", "Theater & Live Performance", "Outdoors & Nature", "Hobbies & Games", "Books & Literature", "Nightlife & Social", "Shopping", "Dance", "Comedy", "Film & Screen", "Education", "Fashion & Beauty", "History & Heritage", "Wellness & Healing Arts"]) };
+const S={ q:'', preset:'7', from:null, to:null, cats:new Set(["Books & Literature", "Comedy", "Dance", "Fashion & Beauty", "Film & Screen", "Music", "Theater & Live Performance", "Visual Arts", "Wellness & Healing Arts", "Education", "Food & Drink", "History & Heritage", "Holidays", "Nightlife & Social", "Outdoors & Nature", "Shopping"]) };
 
 function weekendRange(){
   const n=d0(TODAY); const dow=n.getDay();
@@ -1116,7 +1116,7 @@ function matchText(e){
      apostrophes/punctuation ignored ("taspens" finds Taspen's) */
   const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['\u2019`]/g,'').replace(/[^a-z0-9]+/g,' ');
   const words=nz(S.q).trim().split(' ').filter(Boolean); if(!words.length) return true;
-  if(!e._st) e._st=' '+nz(e.name+' '+(e.venue||'')+' '+(e.city||'')+' '+(e.desc||'')+' '+(e.cats||[e.cat]).join(' ')+' '+(e.topics||[]).join(' '))+' ';
+  if(!e._st) e._st=' '+nz(e.name+' '+(e.venue||'')+' '+(e.city||'')+' '+(e.desc||'')+' '+(e.cats||[e.cat]).map(function(c){return c.split(' - ')[0];}).join(' ')+' '+(e.topics||[]).join(' '))+' ';
   return words.every(w=>e._st.includes(w));
 }
 function matchDate(e){ const [a,b]=dateRange(); const t=d0(e._d); return t>=a && t<=b; }
@@ -1131,7 +1131,7 @@ function cardHTML(e,i){
   return '<button class="card" data-i="'+i+'">'
     +'<span class="card-top">'
       +'<h3>'+esc(e.name)+'</h3>'
-      +'<span class="tag">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+      +'<span class="tag">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc((window.__cl||String)(c))+'</span>';}).join('')
     +'</span>'
     +'<span class="meta"><span class="when">'+fmtWhen(e)+'</span>'
       +'<span class="sep">\u00b7</span><span>'+esc(e.venue||'Venue to be confirmed')+'</span>'
@@ -1182,7 +1182,48 @@ function buildFilterBar(host){
   S.from=f.value; S.to=t.value;
   f.addEventListener('change',e=>{S.from=e.target.value;render();});
   t.addEventListener('change',e=>{S.to=e.target.value;render();});
-  host.querySelector('#chips').addEventListener('click',ev=>{
+  /*ECD-SUBTYPES-START*/;window.__cl=function(c){return String(c).replace(/ - Other$/,'');};(function(){try{if(/tier3/i.test((window.parent||window).location.pathname))return;}catch(e){}
+if(window.__ecdSub)return;window.__ecdSub=1;var MIN=100,EXC=["Holidays"];var cnt={};
+EV.forEach(function(e){(e.cats||[e.cat]).forEach(function(c){cnt[c]=(cnt[c]||0)+1;});});
+var LISTS=[],big=[],G=[],css='',TP={"4-H": "Farm & Ranch", "Aerial Sports": "Sports", "Agriculture / Farming": "Farm & Ranch", "Agritourism": "Farm & Ranch", "Animal Welfare": "Pets & Animals", "Automotive": "Vehicles & Transportation", "Aviation": "Vehicles & Transportation", "Badminton": "Sports", "Baking & Desserts": "Food & Drink", "Ballet": "Dance", "Ballroom & Social Dance": "Dance", "Barbecue": "Food & Drink", "Barre": "Fitness", "Baseball": "Sports", "Basketball": "Sports", "Beauty & Cosmetics": "Fashion & Beauty", "Beer": "Food & Drink", "Billiards & Pool": "Hobbies & Games", "Bingo": "Hobbies & Games", "Birding": "Outdoors & Nature", "Black History Month": "Holidays", "Board Games": "Hobbies & Games", "Boating": "Vehicles & Transportation", "Book Clubs": "Books & Literature", "Books & Authors": "Books & Literature", "Bowling": "Hobbies & Games", "Boxing / MMA": "Sports", "Breathwork": "Wellness & Healing Arts", "Bridal & Weddings": "Fashion & Beauty", "Buddhism": "Religion & Spirituality", "Burlesque / Cabaret": "Theater & Live Performance", "Camping": "Outdoors & Nature", "Card Games": "Hobbies & Games", "Cardio & Conditioning": "Fitness", "Cats": "Pets & Animals", "Ceramics & Pottery": "Visual Arts", "Ceremonies & Circles": "Wellness & Healing Arts", "Charity & Philanthropy": "Civic & Community", "Cheerleading": "Sports", "Choral & Vocal": "Music", "Christianity": "Religion & Spirituality", "Christmas": "Holidays", "Cinco de Mayo": "Holidays", "Circus / Acrobatics": "Theater & Live Performance", "Civic Ceremonies": "Civic & Community", "Club & DJ Nights": "Nightlife & Social", "Coffee & Tea": "Food & Drink", "Collecting": "Hobbies & Games", "Community Celebrations": "Civic & Community", "Contemporary / Modern Dance": "Dance", "Contests & Giveaways": "Hobbies & Games", "Cooking / Culinary": "Food & Drink", "Cornhole": "Hobbies & Games", "Cosplay": "Hobbies & Games", "County Fairs": "Farm & Ranch", "Crafts & Making": "Visual Arts", "Cultural Heritage": "History & Heritage", "Cycling": "Sports", "Dance Fitness": "Fitness", "Darts": "Hobbies & Games", "Deals": "Food & Drink", "Digital & New Media": "Visual Arts", "Disability Programs": "Civic & Community", "Diwali": "Holidays", "Dogs": "Pets & Animals", "Drag": "Theater & Live Performance", "D\u00eda de los Muertos": "Holidays", "Early Childhood Education": "Education", "Easter": "Holidays", "Emergency Preparedness": "Civic & Community", "Energy Work": "Wellness & Healing Arts", "Entrepreneurship": "Business & Professional", "Environmental & Conservation": "Outdoors & Nature", "Equestrian": "Sports", "Fandom": "Hobbies & Games", "Farmers Markets": "Food & Drink", "Fashion Shows": "Fashion & Beauty", "Father's Day": "Holidays", "Fiber & Textile Arts": "Visual Arts", "Figure Skating": "Sports", "Film Screenings": "Film & Screen", "Filmmaking": "Film & Screen", "Finance & Investing": "Business & Professional", "Fishing": "Outdoors & Nature", "Folk & Traditional Dance": "Dance", "Food Trucks": "Food & Drink", "Football": "Sports", "Fourth of July": "Holidays", "Gambling": "Hobbies & Games", "Gardening": "Home & Garden", "Genealogy": "History & Heritage", "Golf": "Sports", "Gymnastics": "Sports", "Halloween": "Holidays", "Hanukkah": "Holidays", "Health Education": "Health", "Health Screenings & Clinics": "Health", "Herbalism & Holistic Health": "Wellness & Healing Arts", "Higher Education": "Education", "Hiking": "Outdoors & Nature", "Hinduism": "Religion & Spirituality", "Hockey": "Sports", "Holi": "Holidays", "Home Improvement & DIY": "Home & Garden", "Horses": "Pets & Animals", "Hunting": "Outdoors & Nature", "Improv": "Comedy", "Indigenous Peoples Day": "Holidays", "Indoor Cycling": "Fitness", "Interfaith": "Religion & Spirituality", "Islam": "Religion & Spirituality", "Judaism": "Religion & Spirituality", "Juneteenth": "Holidays", "K-12 School Events": "Education", "Karaoke": "Music", "Kayaking / Paddling": "Sports", "Kwanzaa": "Holidays", "Labor Day": "Holidays", "Lacrosse": "Sports", "Language Learning": "Education", "Legal & Civic Services": "Business & Professional", "Live Music": "Music", "Livestock": "Farm & Ranch", "Local Government": "Civic & Community", "Local History": "History & Heritage", "Lunar New Year": "Holidays", "MLK Day": "Holidays", "Magic": "Theater & Live Performance", "Mardi Gras": "Holidays", "Martial Arts": "Sports", "Meditation / Mindfulness": "Wellness & Healing Arts", "Memorial Day": "Holidays", "Mental Health": "Health", "Mother's Day": "Holidays", "Motorcycle": "Vehicles & Transportation", "Motorsports": "Sports", "Museums & Historic Sites": "History & Heritage", "Natural Medicine": "Wellness & Healing Arts", "Nature Walks": "Outdoors & Nature", "Nature Wellness": "Wellness & Healing Arts", "Networking": "Business & Professional", "New Age / Metaphysical": "Religion & Spirituality", "New Year's Eve": "Holidays", "Nutrition": "Wellness & Healing Arts", "Oktoberfest": "Holidays", "Opera": "Music", "Orchestral & Symphonic": "Music", "Outdoor Skills & Safety": "Outdoors & Nature", "Painting & Drawing": "Visual Arts", "Passover": "Holidays", "Photography": "Visual Arts", "Pickleball": "Sports", "Pilates": "Fitness", "Pinball": "Hobbies & Games", "Ping-Pong": "Sports", "Poetry / Spoken Word": "Books & Literature", "Politics & Elections": "Civic & Community", "Pop-Up Shops": "Shopping", "Pride": "Holidays", "Professional Development": "Business & Professional", "Public Safety": "Civic & Community", "Puppetry": "Theater & Live Performance", "RV / Camper": "Vehicles & Transportation", "Racquet Sports": "Sports", "Ramadan & Eid": "Holidays", "Real Estate": "Home & Garden", "Recycling": "Civic & Community", "Reptiles & Amphibians": "Pets & Animals", "Resale & Secondhand": "Shopping", "Restaurants & Dining": "Food & Drink", "Retreats": "Wellness & Healing Arts", "Rock Climbing": "Sports", "Rodeo": "Sports", "Rosh Hashanah": "Holidays", "Rowing": "Sports", "Rugby": "Sports", "Running": "Sports", "Safety & First Aid Training": "Health", "Sailing": "Sports", "Science": "Education", "Sculpture & 3D Art": "Visual Arts", "Self-Care & Spa": "Wellness & Healing Arts", "Service Clubs": "Civic & Community", "Sikhism": "Religion & Spirituality", "Singles & Dating": "Nightlife & Social", "Skateboarding & Action Sports": "Sports", "Snow Sports": "Sports", "Soccer": "Sports", "Softball": "Sports", "Somatics & Bodywork": "Wellness & Healing Arts", "Sound Healing": "Wellness & Healing Arts", "Spirits & Cocktails": "Food & Drink", "St. Patrick's Day": "Holidays", "Stand-Up": "Comedy", "Stargazing": "Outdoors & Nature", "Street Art & Murals": "Visual Arts", "Strength": "Fitness", "Stress & Sleep": "Wellness & Healing Arts", "Stretch & Mobility": "Fitness", "Support & Recovery": "Health", "Swimming / Diving": "Sports", "Tai Chi & Qigong": "Wellness & Healing Arts", "Tap Dance": "Dance", "Technology / STEM": "Education", "Television & Streaming": "Film & Screen", "Tennis": "Sports", "Thanksgiving": "Holidays", "Theater & Plays": "Theater & Live Performance", "Track & Field": "Sports", "Trains & Rail": "Vehicles & Transportation", "Trivia": "Hobbies & Games", "Vaisakhi": "Holidays", "Valentine's Day": "Holidays", "Vesak": "Holidays", "Veterans & Military": "Civic & Community", "Veterans Day": "Holidays", "Video Games / Esports": "Hobbies & Games", "Volleyball": "Sports", "Walking": "Fitness", "Weight Loss": "Health", "Wellness Fairs": "Wellness & Healing Arts", "Wine": "Food & Drink", "Worship": "Religion & Spirituality", "Wrestling": "Sports", "Writing": "Books & Literature", "Yoga": "Wellness & Healing Arts", "Yoga Fusion": "Fitness", "Yom Kippur": "Holidays", "Youth Programs": "Civic & Community"};
+var DEF=(typeof S!=='undefined'&&S.cats&&S.cats.size)?new Set(S.cats):null;
+if(typeof TIER1!=='undefined')LISTS.push(TIER1);if(typeof TIER2!=='undefined')LISTS.push(TIER2);if(typeof TIER3!=='undefined')LISTS.push(TIER3);if(typeof CAT_ORDER!=='undefined')LISTS.push(CAT_ORDER);
+LISTS.forEach(function(L){L.forEach(function(c){if((cnt[c]||0)>=MIN&&c.indexOf(' - ')<0&&big.indexOf(c)<0&&EXC.indexOf(c)<0&&(!DEF||DEF.has(c)))big.push(c);});});
+big.forEach(function(C){var tc={};
+EV.forEach(function(e){var cs=e.cats||[e.cat];if(cs.indexOf(C)<0)return;var t='Other';(e.topics||[]).some(function(x){if(TP[x]===C){t=x;return true;}return false;});var lab=C+' - '+t;tc[t]=(tc[t]||0)+1;
+if(e.cats)e.cats=e.cats.map(function(c){return c===C?lab:c;});if(e.cat===C)e.cat=lab;e._st=null;});
+var subs=Object.keys(tc).filter(function(t){return t!=='Other';}).sort(function(a,b){return (tc[b]-tc[a])||(a<b?-1:1);});if(tc.Other)subs.push('Other');
+var labs=subs.map(function(t){return C+' - '+t;});
+LISTS.forEach(function(L){var i=L.indexOf(C);if(i>=0)L.splice.apply(L,[i,1].concat(labs));});
+if(typeof S!=='undefined'&&S.cats&&S.cats.has(C)){S.cats.delete(C);labs.forEach(function(l){S.cats.add(l);});}
+labs.forEach(function(l){if(ICONS[C])ICONS[l]=ICONS[C];if(typeof CAT_COLORS!=='undefined'&&CAT_COLORS[C]){CAT_COLORS[l]=CAT_COLORS[C];css+='.chip[data-c="'+l+'"] svg{background:'+CAT_COLORS[C]+'}';}});
+G.push([C,subs]);});
+if(css){var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}
+window.__ecdG=G;})();
+;(function(){const box=host.querySelector('#chips');if(!box)return;const doc=box.ownerDocument;const G=window.__ecdG||[];if(!G.length)return;
+let OPEN={};
+const save=function(){try{localStorage.setItem('t3open',JSON.stringify(OPEN));}catch(e){}};
+if(!doc.getElementById('ecdsgcss')){const st=doc.createElement('style');st.id='ecdsgcss';st.textContent='.sportgrp{display:inline-flex;align-items:stretch;vertical-align:middle}.sportgrp.closed .chip:not(.sghead){display:none!important}.sportgrp .sghead .pm{margin:-6px -8px -6px 8px;padding:6px 10px 6px 6px;font-weight:700;font-size:14px;line-height:1;cursor:pointer;opacity:.8}.sportgrp .sghead .pm:hover{opacity:1;background:rgba(0,0,0,.06)}.sportgrp .sghead.part{box-shadow:inset 0 0 0 2px rgba(0,0,0,.38)}.t3hint{margin-left:auto;align-self:center;font-size:11px;font-style:italic;opacity:.6;white-space:nowrap;padding:0 6px}.flabel .t3hint2{display:block;margin-top:6px;font-size:9px;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.25;opacity:.65;max-width:72px}.sportgrp{flex-wrap:wrap;gap:6px}.sportgrp .chip:not(.sghead):not(.on){background:color-mix(in srgb,var(--gc,#888) 16%,#fff)!important}.sportgrp.open .chip:not(.sghead) svg{display:none}';doc.head.appendChild(st);}
+const chipsOf=function(P){return [].slice.call(box.querySelectorAll('.chip')).filter(function(x){return (x.dataset.c||'').indexOf(P)===0;});};
+const fix=function(){mo.disconnect();G.forEach(function(gr){const P=gr[0]+' - ';const ch=chipsOf(P);if(!ch.length)return;
+let g=null;[].forEach.call(box.querySelectorAll('.sportgrp'),function(x){if(x.getAttribute('data-g')===gr[0])g=x;});
+if(!g){g=doc.createElement('span');g.className='sportgrp';g.setAttribute('data-g',gr[0]);
+const hd=doc.createElement('button');hd.type='button';hd.className='chip sghead';hd.title='Select all of '+gr[0];
+const ic=ch[0].querySelector('svg');let bg='';try{bg=ic?doc.defaultView.getComputedStyle(ic).backgroundColor:'';}catch(e){}
+if(bg)g.style.setProperty('--gc',bg);hd.innerHTML=(ic?ic.outerHTML:'')+'<span class="hn"></span><span class="n"></span><span class="pm"></span>';
+const hs=hd.querySelector('svg');if(hs){hs.removeAttribute('style');if(bg)hs.style.background=bg;}
+hd.querySelector('.hn').textContent=gr[0];
+hd.querySelector('.pm').title='Show or hide the types under '+gr[0];hd.addEventListener('click',function(ev){ev.stopPropagation();if(ev.target.closest('.pm')){OPEN[gr[0]]=!OPEN[gr[0]];save();fix();return;}const L=gr[1].map(function(n){return P+n;});const all=L.every(function(c){return S.cats.has(c);});L.forEach(function(c){if(all)S.cats.delete(c);else S.cats.add(c);});render();});
+g.appendChild(hd);}
+if(g.parentNode!==box)box.insertBefore(g,ch[0]);
+gr[1].forEach(function(n){const c=ch.filter(function(x){return x.dataset.c===P+n;})[0];if(c){g.appendChild(c);[].forEach.call(c.childNodes,function(t){if(t.nodeType===3&&t.nodeValue.indexOf(P)===0)t.nodeValue=t.nodeValue.slice(P.length);});}});
+let tot=0;ch.forEach(function(c){const nn=c.querySelector('.n');tot+=nn?(parseInt(nn.textContent,10)||0):0;});
+const open=!!OPEN[gr[0]];const hd=g.querySelector('.sghead');
+g.classList.toggle('closed',!open);g.classList.toggle('open',open);
+const non=ch.filter(function(c){return c.classList.contains('on');}).length;hd.classList.toggle('on',non>0&&non===ch.length);hd.classList.toggle('part',non>0&&non<ch.length);hd.classList.toggle('off',tot===0);
+hd.querySelector('.n').textContent=tot;hd.querySelector('.pm').textContent=open?'−':'+';});
+const lab=box.parentNode&&box.parentNode.querySelector('.flabel');if(lab&&!lab.querySelector('.t3hint2')){const h2=doc.createElement('span');h2.className='t3hint2';h2.textContent='Click the + to see subtypes';lab.appendChild(h2);}mo.observe(box,{childList:true});};const mo=new MutationObserver(fix);mo.observe(box,{childList:true});fix();try{doc.defaultView.addEventListener('resize',fix);}catch(e){}})();
+/*ECD-SUBTYPES-END*/host.querySelector('#chips').addEventListener('click',ev=>{
     const b=ev.target.closest('[data-c]'); if(!b)return;
     const c=b.dataset.c;
     if(S.cats.has(c)) S.cats.delete(c); else S.cats.add(c);
@@ -1201,7 +1242,7 @@ function buildFilterBar(host){
 
 function renderChips(){
   const counts=catCounts();
-  const CHIP_TIER={"Visual Arts": 0, "Theater & Live Performance": 0, "Dance": 0, "Music": 0, "Books & Literature": 0, "Film & Screen": 0, "Comedy": 0, "Food & Drink": 1, "Holidays": 1, "Outdoors & Nature": 1, "Hobbies & Games": 1, "Nightlife & Social": 1, "Shopping": 1, "Education": 1, "Fashion & Beauty": 1, "History & Heritage": 1};const order=CAT_ORDER.filter(c=>counts[c]||S.cats.has(c)).sort((a,b)=>((CHIP_TIER[a]??2)-(CHIP_TIER[b]??2))||((counts[b]||0)-(counts[a]||0))||(CAT_ORDER.indexOf(a)-CAT_ORDER.indexOf(b)));
+  const CHIP_TIER={"Visual Arts": 0, "Theater & Live Performance": 0, "Dance": 0, "Music": 0, "Books & Literature": 0, "Film & Screen": 0, "Comedy": 0, "Food & Drink": 1, "Holidays": 1, "Outdoors & Nature": 1, "Nightlife & Social": 1, "Shopping": 1, "Education": 1, "Fashion & Beauty": 1, "History & Heritage": 1};const order=CAT_ORDER.filter(c=>counts[c]||S.cats.has(c)).sort((a,b)=>((CHIP_TIER[String(a).split(' - ')[0]]??2)-(CHIP_TIER[String(b).split(' - ')[0]]??2))||((counts[b]||0)-(counts[a]||0))||(CAT_ORDER.indexOf(a)-CAT_ORDER.indexOf(b)));
   document.getElementById('chips').innerHTML = order.map(c=>{
     const on=S.cats.has(c), n=counts[c]||0;
     return '<button class="chip'+(on?' on':(n===0?' off':''))+'" data-c="'+c+'">'
@@ -1373,7 +1414,7 @@ function openDrawer(e){
   window._drE=e;
   drawer.innerHTML='<div class="dr-hero">'
     +'<button class="dr-close" id="drx" aria-label="Close">&times;</button>'
-    +'<span class="tagw">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tagw tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+    +'<span class="tagw">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tagw tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
     +'<h2>'+esc(e.name)+'</h2></div>'
     +'<div class="dr-body">'
     +'<div class="dr-row"><span>When</span><span><b>'+fmtWhen(e)+'</b><br>'
@@ -2130,7 +2171,7 @@ function fmtWhen(e){
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ---------- filter state ---------- */
-const S={ q:'', preset:'7', from:null, to:null, cats:new Set(["Music", "Food & Drink", "Visual Arts", "Holidays", "Theater & Live Performance", "Outdoors & Nature", "Hobbies & Games", "Books & Literature", "Nightlife & Social", "Shopping", "Dance", "Comedy", "Film & Screen", "Education", "Fashion & Beauty", "History & Heritage", "Wellness & Healing Arts"]) };
+const S={ q:'', preset:'7', from:null, to:null, cats:new Set(["Books & Literature", "Comedy", "Dance", "Fashion & Beauty", "Film & Screen", "Music", "Theater & Live Performance", "Visual Arts", "Wellness & Healing Arts", "Education", "Food & Drink", "History & Heritage", "Holidays", "Nightlife & Social", "Outdoors & Nature", "Shopping"]) };
 
 function weekendRange(){
   const n=d0(TODAY); const dow=n.getDay();
@@ -2156,7 +2197,7 @@ function matchText(e){
      apostrophes/punctuation ignored ("taspens" finds Taspen's) */
   const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['\u2019`]/g,'').replace(/[^a-z0-9]+/g,' ');
   const words=nz(S.q).trim().split(' ').filter(Boolean); if(!words.length) return true;
-  if(!e._st) e._st=' '+nz(e.name+' '+(e.venue||'')+' '+(e.city||'')+' '+(e.desc||'')+' '+(e.cats||[e.cat]).join(' ')+' '+(e.topics||[]).join(' '))+' ';
+  if(!e._st) e._st=' '+nz(e.name+' '+(e.venue||'')+' '+(e.city||'')+' '+(e.desc||'')+' '+(e.cats||[e.cat]).map(function(c){return c.split(' - ')[0];}).join(' ')+' '+(e.topics||[]).join(' '))+' ';
   return words.every(w=>e._st.includes(w));
 }
 function matchDate(e){ const [a,b]=dateRange(); const t=d0(e._d); return t>=a && t<=b; }
@@ -2171,7 +2212,7 @@ function cardHTML(e,i){
   return '<button class="card" data-i="'+i+'">'
     +'<span class="card-top">'
       +'<h3>'+esc(e.name)+'</h3>'
-      +'<span class="tag">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+      +'<span class="tag">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc((window.__cl||String)(c))+'</span>';}).join('')
     +'</span>'
     +'<span class="meta"><span class="when">'+fmtWhen(e)+'</span>'
       +'<span class="sep">\u00b7</span><span>'+esc(e.venue||'Venue to be confirmed')+'</span>'
@@ -2222,7 +2263,48 @@ function buildFilterBar(host){
   S.from=f.value; S.to=t.value;
   f.addEventListener('change',e=>{S.from=e.target.value;render();});
   t.addEventListener('change',e=>{S.to=e.target.value;render();});
-  host.querySelector('#chips').addEventListener('click',ev=>{
+  /*ECD-SUBTYPES-START*/;window.__cl=function(c){return String(c).replace(/ - Other$/,'');};(function(){try{if(/tier3/i.test((window.parent||window).location.pathname))return;}catch(e){}
+if(window.__ecdSub)return;window.__ecdSub=1;var MIN=100,EXC=["Holidays"];var cnt={};
+EV.forEach(function(e){(e.cats||[e.cat]).forEach(function(c){cnt[c]=(cnt[c]||0)+1;});});
+var LISTS=[],big=[],G=[],css='',TP={"4-H": "Farm & Ranch", "Aerial Sports": "Sports", "Agriculture / Farming": "Farm & Ranch", "Agritourism": "Farm & Ranch", "Animal Welfare": "Pets & Animals", "Automotive": "Vehicles & Transportation", "Aviation": "Vehicles & Transportation", "Badminton": "Sports", "Baking & Desserts": "Food & Drink", "Ballet": "Dance", "Ballroom & Social Dance": "Dance", "Barbecue": "Food & Drink", "Barre": "Fitness", "Baseball": "Sports", "Basketball": "Sports", "Beauty & Cosmetics": "Fashion & Beauty", "Beer": "Food & Drink", "Billiards & Pool": "Hobbies & Games", "Bingo": "Hobbies & Games", "Birding": "Outdoors & Nature", "Black History Month": "Holidays", "Board Games": "Hobbies & Games", "Boating": "Vehicles & Transportation", "Book Clubs": "Books & Literature", "Books & Authors": "Books & Literature", "Bowling": "Hobbies & Games", "Boxing / MMA": "Sports", "Breathwork": "Wellness & Healing Arts", "Bridal & Weddings": "Fashion & Beauty", "Buddhism": "Religion & Spirituality", "Burlesque / Cabaret": "Theater & Live Performance", "Camping": "Outdoors & Nature", "Card Games": "Hobbies & Games", "Cardio & Conditioning": "Fitness", "Cats": "Pets & Animals", "Ceramics & Pottery": "Visual Arts", "Ceremonies & Circles": "Wellness & Healing Arts", "Charity & Philanthropy": "Civic & Community", "Cheerleading": "Sports", "Choral & Vocal": "Music", "Christianity": "Religion & Spirituality", "Christmas": "Holidays", "Cinco de Mayo": "Holidays", "Circus / Acrobatics": "Theater & Live Performance", "Civic Ceremonies": "Civic & Community", "Club & DJ Nights": "Nightlife & Social", "Coffee & Tea": "Food & Drink", "Collecting": "Hobbies & Games", "Community Celebrations": "Civic & Community", "Contemporary / Modern Dance": "Dance", "Contests & Giveaways": "Hobbies & Games", "Cooking / Culinary": "Food & Drink", "Cornhole": "Hobbies & Games", "Cosplay": "Hobbies & Games", "County Fairs": "Farm & Ranch", "Crafts & Making": "Visual Arts", "Cultural Heritage": "History & Heritage", "Cycling": "Sports", "Dance Fitness": "Fitness", "Darts": "Hobbies & Games", "Deals": "Food & Drink", "Digital & New Media": "Visual Arts", "Disability Programs": "Civic & Community", "Diwali": "Holidays", "Dogs": "Pets & Animals", "Drag": "Theater & Live Performance", "D\u00eda de los Muertos": "Holidays", "Early Childhood Education": "Education", "Easter": "Holidays", "Emergency Preparedness": "Civic & Community", "Energy Work": "Wellness & Healing Arts", "Entrepreneurship": "Business & Professional", "Environmental & Conservation": "Outdoors & Nature", "Equestrian": "Sports", "Fandom": "Hobbies & Games", "Farmers Markets": "Food & Drink", "Fashion Shows": "Fashion & Beauty", "Father's Day": "Holidays", "Fiber & Textile Arts": "Visual Arts", "Figure Skating": "Sports", "Film Screenings": "Film & Screen", "Filmmaking": "Film & Screen", "Finance & Investing": "Business & Professional", "Fishing": "Outdoors & Nature", "Folk & Traditional Dance": "Dance", "Food Trucks": "Food & Drink", "Football": "Sports", "Fourth of July": "Holidays", "Gambling": "Hobbies & Games", "Gardening": "Home & Garden", "Genealogy": "History & Heritage", "Golf": "Sports", "Gymnastics": "Sports", "Halloween": "Holidays", "Hanukkah": "Holidays", "Health Education": "Health", "Health Screenings & Clinics": "Health", "Herbalism & Holistic Health": "Wellness & Healing Arts", "Higher Education": "Education", "Hiking": "Outdoors & Nature", "Hinduism": "Religion & Spirituality", "Hockey": "Sports", "Holi": "Holidays", "Home Improvement & DIY": "Home & Garden", "Horses": "Pets & Animals", "Hunting": "Outdoors & Nature", "Improv": "Comedy", "Indigenous Peoples Day": "Holidays", "Indoor Cycling": "Fitness", "Interfaith": "Religion & Spirituality", "Islam": "Religion & Spirituality", "Judaism": "Religion & Spirituality", "Juneteenth": "Holidays", "K-12 School Events": "Education", "Karaoke": "Music", "Kayaking / Paddling": "Sports", "Kwanzaa": "Holidays", "Labor Day": "Holidays", "Lacrosse": "Sports", "Language Learning": "Education", "Legal & Civic Services": "Business & Professional", "Live Music": "Music", "Livestock": "Farm & Ranch", "Local Government": "Civic & Community", "Local History": "History & Heritage", "Lunar New Year": "Holidays", "MLK Day": "Holidays", "Magic": "Theater & Live Performance", "Mardi Gras": "Holidays", "Martial Arts": "Sports", "Meditation / Mindfulness": "Wellness & Healing Arts", "Memorial Day": "Holidays", "Mental Health": "Health", "Mother's Day": "Holidays", "Motorcycle": "Vehicles & Transportation", "Motorsports": "Sports", "Museums & Historic Sites": "History & Heritage", "Natural Medicine": "Wellness & Healing Arts", "Nature Walks": "Outdoors & Nature", "Nature Wellness": "Wellness & Healing Arts", "Networking": "Business & Professional", "New Age / Metaphysical": "Religion & Spirituality", "New Year's Eve": "Holidays", "Nutrition": "Wellness & Healing Arts", "Oktoberfest": "Holidays", "Opera": "Music", "Orchestral & Symphonic": "Music", "Outdoor Skills & Safety": "Outdoors & Nature", "Painting & Drawing": "Visual Arts", "Passover": "Holidays", "Photography": "Visual Arts", "Pickleball": "Sports", "Pilates": "Fitness", "Pinball": "Hobbies & Games", "Ping-Pong": "Sports", "Poetry / Spoken Word": "Books & Literature", "Politics & Elections": "Civic & Community", "Pop-Up Shops": "Shopping", "Pride": "Holidays", "Professional Development": "Business & Professional", "Public Safety": "Civic & Community", "Puppetry": "Theater & Live Performance", "RV / Camper": "Vehicles & Transportation", "Racquet Sports": "Sports", "Ramadan & Eid": "Holidays", "Real Estate": "Home & Garden", "Recycling": "Civic & Community", "Reptiles & Amphibians": "Pets & Animals", "Resale & Secondhand": "Shopping", "Restaurants & Dining": "Food & Drink", "Retreats": "Wellness & Healing Arts", "Rock Climbing": "Sports", "Rodeo": "Sports", "Rosh Hashanah": "Holidays", "Rowing": "Sports", "Rugby": "Sports", "Running": "Sports", "Safety & First Aid Training": "Health", "Sailing": "Sports", "Science": "Education", "Sculpture & 3D Art": "Visual Arts", "Self-Care & Spa": "Wellness & Healing Arts", "Service Clubs": "Civic & Community", "Sikhism": "Religion & Spirituality", "Singles & Dating": "Nightlife & Social", "Skateboarding & Action Sports": "Sports", "Snow Sports": "Sports", "Soccer": "Sports", "Softball": "Sports", "Somatics & Bodywork": "Wellness & Healing Arts", "Sound Healing": "Wellness & Healing Arts", "Spirits & Cocktails": "Food & Drink", "St. Patrick's Day": "Holidays", "Stand-Up": "Comedy", "Stargazing": "Outdoors & Nature", "Street Art & Murals": "Visual Arts", "Strength": "Fitness", "Stress & Sleep": "Wellness & Healing Arts", "Stretch & Mobility": "Fitness", "Support & Recovery": "Health", "Swimming / Diving": "Sports", "Tai Chi & Qigong": "Wellness & Healing Arts", "Tap Dance": "Dance", "Technology / STEM": "Education", "Television & Streaming": "Film & Screen", "Tennis": "Sports", "Thanksgiving": "Holidays", "Theater & Plays": "Theater & Live Performance", "Track & Field": "Sports", "Trains & Rail": "Vehicles & Transportation", "Trivia": "Hobbies & Games", "Vaisakhi": "Holidays", "Valentine's Day": "Holidays", "Vesak": "Holidays", "Veterans & Military": "Civic & Community", "Veterans Day": "Holidays", "Video Games / Esports": "Hobbies & Games", "Volleyball": "Sports", "Walking": "Fitness", "Weight Loss": "Health", "Wellness Fairs": "Wellness & Healing Arts", "Wine": "Food & Drink", "Worship": "Religion & Spirituality", "Wrestling": "Sports", "Writing": "Books & Literature", "Yoga": "Wellness & Healing Arts", "Yoga Fusion": "Fitness", "Yom Kippur": "Holidays", "Youth Programs": "Civic & Community"};
+var DEF=(typeof S!=='undefined'&&S.cats&&S.cats.size)?new Set(S.cats):null;
+if(typeof TIER1!=='undefined')LISTS.push(TIER1);if(typeof TIER2!=='undefined')LISTS.push(TIER2);if(typeof TIER3!=='undefined')LISTS.push(TIER3);if(typeof CAT_ORDER!=='undefined')LISTS.push(CAT_ORDER);
+LISTS.forEach(function(L){L.forEach(function(c){if((cnt[c]||0)>=MIN&&c.indexOf(' - ')<0&&big.indexOf(c)<0&&EXC.indexOf(c)<0&&(!DEF||DEF.has(c)))big.push(c);});});
+big.forEach(function(C){var tc={};
+EV.forEach(function(e){var cs=e.cats||[e.cat];if(cs.indexOf(C)<0)return;var t='Other';(e.topics||[]).some(function(x){if(TP[x]===C){t=x;return true;}return false;});var lab=C+' - '+t;tc[t]=(tc[t]||0)+1;
+if(e.cats)e.cats=e.cats.map(function(c){return c===C?lab:c;});if(e.cat===C)e.cat=lab;e._st=null;});
+var subs=Object.keys(tc).filter(function(t){return t!=='Other';}).sort(function(a,b){return (tc[b]-tc[a])||(a<b?-1:1);});if(tc.Other)subs.push('Other');
+var labs=subs.map(function(t){return C+' - '+t;});
+LISTS.forEach(function(L){var i=L.indexOf(C);if(i>=0)L.splice.apply(L,[i,1].concat(labs));});
+if(typeof S!=='undefined'&&S.cats&&S.cats.has(C)){S.cats.delete(C);labs.forEach(function(l){S.cats.add(l);});}
+labs.forEach(function(l){if(ICONS[C])ICONS[l]=ICONS[C];if(typeof CAT_COLORS!=='undefined'&&CAT_COLORS[C]){CAT_COLORS[l]=CAT_COLORS[C];css+='.chip[data-c="'+l+'"] svg{background:'+CAT_COLORS[C]+'}';}});
+G.push([C,subs]);});
+if(css){var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}
+window.__ecdG=G;})();
+;(function(){const box=host.querySelector('#chips');if(!box)return;const doc=box.ownerDocument;const G=window.__ecdG||[];if(!G.length)return;
+let OPEN={};
+const save=function(){try{localStorage.setItem('t3open',JSON.stringify(OPEN));}catch(e){}};
+if(!doc.getElementById('ecdsgcss')){const st=doc.createElement('style');st.id='ecdsgcss';st.textContent='.sportgrp{display:inline-flex;align-items:stretch;vertical-align:middle}.sportgrp.closed .chip:not(.sghead){display:none!important}.sportgrp .sghead .pm{margin:-6px -8px -6px 8px;padding:6px 10px 6px 6px;font-weight:700;font-size:14px;line-height:1;cursor:pointer;opacity:.8}.sportgrp .sghead .pm:hover{opacity:1;background:rgba(0,0,0,.06)}.sportgrp .sghead.part{box-shadow:inset 0 0 0 2px rgba(0,0,0,.38)}.t3hint{margin-left:auto;align-self:center;font-size:11px;font-style:italic;opacity:.6;white-space:nowrap;padding:0 6px}.flabel .t3hint2{display:block;margin-top:6px;font-size:9px;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.25;opacity:.65;max-width:72px}.sportgrp{flex-wrap:wrap;gap:6px}.sportgrp .chip:not(.sghead):not(.on){background:color-mix(in srgb,var(--gc,#888) 16%,#fff)!important}.sportgrp.open .chip:not(.sghead) svg{display:none}';doc.head.appendChild(st);}
+const chipsOf=function(P){return [].slice.call(box.querySelectorAll('.chip')).filter(function(x){return (x.dataset.c||'').indexOf(P)===0;});};
+const fix=function(){mo.disconnect();G.forEach(function(gr){const P=gr[0]+' - ';const ch=chipsOf(P);if(!ch.length)return;
+let g=null;[].forEach.call(box.querySelectorAll('.sportgrp'),function(x){if(x.getAttribute('data-g')===gr[0])g=x;});
+if(!g){g=doc.createElement('span');g.className='sportgrp';g.setAttribute('data-g',gr[0]);
+const hd=doc.createElement('button');hd.type='button';hd.className='chip sghead';hd.title='Select all of '+gr[0];
+const ic=ch[0].querySelector('svg');let bg='';try{bg=ic?doc.defaultView.getComputedStyle(ic).backgroundColor:'';}catch(e){}
+if(bg)g.style.setProperty('--gc',bg);hd.innerHTML=(ic?ic.outerHTML:'')+'<span class="hn"></span><span class="n"></span><span class="pm"></span>';
+const hs=hd.querySelector('svg');if(hs){hs.removeAttribute('style');if(bg)hs.style.background=bg;}
+hd.querySelector('.hn').textContent=gr[0];
+hd.querySelector('.pm').title='Show or hide the types under '+gr[0];hd.addEventListener('click',function(ev){ev.stopPropagation();if(ev.target.closest('.pm')){OPEN[gr[0]]=!OPEN[gr[0]];save();fix();return;}const L=gr[1].map(function(n){return P+n;});const all=L.every(function(c){return S.cats.has(c);});L.forEach(function(c){if(all)S.cats.delete(c);else S.cats.add(c);});render();});
+g.appendChild(hd);}
+if(g.parentNode!==box)box.insertBefore(g,ch[0]);
+gr[1].forEach(function(n){const c=ch.filter(function(x){return x.dataset.c===P+n;})[0];if(c){g.appendChild(c);[].forEach.call(c.childNodes,function(t){if(t.nodeType===3&&t.nodeValue.indexOf(P)===0)t.nodeValue=t.nodeValue.slice(P.length);});}});
+let tot=0;ch.forEach(function(c){const nn=c.querySelector('.n');tot+=nn?(parseInt(nn.textContent,10)||0):0;});
+const open=!!OPEN[gr[0]];const hd=g.querySelector('.sghead');
+g.classList.toggle('closed',!open);g.classList.toggle('open',open);
+const non=ch.filter(function(c){return c.classList.contains('on');}).length;hd.classList.toggle('on',non>0&&non===ch.length);hd.classList.toggle('part',non>0&&non<ch.length);hd.classList.toggle('off',tot===0);
+hd.querySelector('.n').textContent=tot;hd.querySelector('.pm').textContent=open?'−':'+';});
+const lab=box.parentNode&&box.parentNode.querySelector('.flabel');if(lab&&!lab.querySelector('.t3hint2')){const h2=doc.createElement('span');h2.className='t3hint2';h2.textContent='Click the + to see subtypes';lab.appendChild(h2);}mo.observe(box,{childList:true});};const mo=new MutationObserver(fix);mo.observe(box,{childList:true});fix();try{doc.defaultView.addEventListener('resize',fix);}catch(e){}})();
+/*ECD-SUBTYPES-END*/host.querySelector('#chips').addEventListener('click',ev=>{
     const b=ev.target.closest('[data-c]'); if(!b)return;
     const c=b.dataset.c;
     if(S.cats.has(c)) S.cats.delete(c); else S.cats.add(c);
@@ -2241,7 +2323,7 @@ function buildFilterBar(host){
 
 function renderChips(){
   const counts=catCounts();
-  const CHIP_TIER={"Visual Arts": 0, "Theater & Live Performance": 0, "Dance": 0, "Music": 0, "Books & Literature": 0, "Film & Screen": 0, "Comedy": 0, "Food & Drink": 1, "Holidays": 1, "Outdoors & Nature": 1, "Hobbies & Games": 1, "Nightlife & Social": 1, "Shopping": 1, "Education": 1, "Fashion & Beauty": 1, "History & Heritage": 1};const order=CAT_ORDER.filter(c=>counts[c]||S.cats.has(c)).sort((a,b)=>((CHIP_TIER[a]??2)-(CHIP_TIER[b]??2))||((counts[b]||0)-(counts[a]||0))||(CAT_ORDER.indexOf(a)-CAT_ORDER.indexOf(b)));
+  const CHIP_TIER={"Visual Arts": 0, "Theater & Live Performance": 0, "Dance": 0, "Music": 0, "Books & Literature": 0, "Film & Screen": 0, "Comedy": 0, "Food & Drink": 1, "Holidays": 1, "Outdoors & Nature": 1, "Nightlife & Social": 1, "Shopping": 1, "Education": 1, "Fashion & Beauty": 1, "History & Heritage": 1};const order=CAT_ORDER.filter(c=>counts[c]||S.cats.has(c)).sort((a,b)=>((CHIP_TIER[String(a).split(' - ')[0]]??2)-(CHIP_TIER[String(b).split(' - ')[0]]??2))||((counts[b]||0)-(counts[a]||0))||(CAT_ORDER.indexOf(a)-CAT_ORDER.indexOf(b)));
   document.getElementById('chips').innerHTML = order.map(c=>{
     const on=S.cats.has(c), n=counts[c]||0;
     return '<button class="chip'+(on?' on':(n===0?' off':''))+'" data-c="'+c+'">'
@@ -2294,7 +2376,7 @@ function render(){
       }
       html+='<button class="card" data-i="'+i+'">'
         +'<span class="card-top"><h3>'+esc(e.name)+'</h3>'
-          +'<span class="tag">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+          +'<span class="tag">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc((window.__cl||String)(c))+'</span>';}).join('')
           +'<svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>'
         +'</span>'
         +'<span class="meta"><span class="when">'+fmtWhen(e)+'</span><span class="sep">\u00b7</span>'
@@ -2382,7 +2464,7 @@ function openDrawer(e){
   window._drE=e;
   drawer.innerHTML='<div class="dr-hero">'
     +'<button class="dr-close" id="drx" aria-label="Close">&times;</button>'
-    +'<span class="tagw">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tagw tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+    +'<span class="tagw">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tagw tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
     +'<h2>'+esc(e.name)+'</h2></div>'
     +'<div class="dr-body">'
     +'<div class="dr-row"><span>When</span><span><b>'+fmtWhen(e)+'</b><br>'
@@ -3165,7 +3247,7 @@ function fmtWhen(e){
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* ---------- filter state ---------- */
-const S={ q:'', preset:'7', from:null, to:null, cats:new Set(["Music", "Food & Drink", "Visual Arts", "Holidays", "Theater & Live Performance", "Outdoors & Nature", "Hobbies & Games", "Books & Literature", "Nightlife & Social", "Shopping", "Dance", "Comedy", "Film & Screen", "Education", "Fashion & Beauty", "History & Heritage", "Wellness & Healing Arts"]) };
+const S={ q:'', preset:'7', from:null, to:null, cats:new Set(["Books & Literature", "Comedy", "Dance", "Fashion & Beauty", "Film & Screen", "Music", "Theater & Live Performance", "Visual Arts", "Wellness & Healing Arts", "Education", "Food & Drink", "History & Heritage", "Holidays", "Nightlife & Social", "Outdoors & Nature", "Shopping"]) };
 
 function weekendRange(){
   const n=d0(TODAY); const dow=n.getDay();
@@ -3191,7 +3273,7 @@ function matchText(e){
      apostrophes/punctuation ignored ("taspens" finds Taspen's) */
   const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['\u2019`]/g,'').replace(/[^a-z0-9]+/g,' ');
   const words=nz(S.q).trim().split(' ').filter(Boolean); if(!words.length) return true;
-  if(!e._st) e._st=' '+nz(e.name+' '+(e.venue||'')+' '+(e.city||'')+' '+(e.desc||'')+' '+(e.cats||[e.cat]).join(' ')+' '+(e.topics||[]).join(' '))+' ';
+  if(!e._st) e._st=' '+nz(e.name+' '+(e.venue||'')+' '+(e.city||'')+' '+(e.desc||'')+' '+(e.cats||[e.cat]).map(function(c){return c.split(' - ')[0];}).join(' ')+' '+(e.topics||[]).join(' '))+' ';
   return words.every(w=>e._st.includes(w));
 }
 function matchDate(e){ const [a,b]=dateRange(); const t=d0(e._d); return t>=a && t<=b; }
@@ -3206,7 +3288,7 @@ function cardHTML(e,i){
   return '<button class="card" data-i="'+i+'">'
     +'<span class="card-top">'
       +'<h3>'+esc(e.name)+'</h3>'
-      +'<span class="tag">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+      +'<span class="tag">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tag tag2">'+icon(c,13)+esc((window.__cl||String)(c))+'</span>';}).join('')
     +'</span>'
     +'<span class="meta"><span class="when">'+fmtWhen(e)+'</span>'
       +'<span class="sep">\u00b7</span><span>'+esc(e.venue||'Venue to be confirmed')+'</span>'
@@ -3257,7 +3339,48 @@ function buildFilterBar(host){
   S.from=f.value; S.to=t.value;
   f.addEventListener('change',e=>{S.from=e.target.value;render();});
   t.addEventListener('change',e=>{S.to=e.target.value;render();});
-  host.querySelector('#chips').addEventListener('click',ev=>{
+  /*ECD-SUBTYPES-START*/;window.__cl=function(c){return String(c).replace(/ - Other$/,'');};(function(){try{if(/tier3/i.test((window.parent||window).location.pathname))return;}catch(e){}
+if(window.__ecdSub)return;window.__ecdSub=1;var MIN=100,EXC=["Holidays"];var cnt={};
+EV.forEach(function(e){(e.cats||[e.cat]).forEach(function(c){cnt[c]=(cnt[c]||0)+1;});});
+var LISTS=[],big=[],G=[],css='',TP={"4-H": "Farm & Ranch", "Aerial Sports": "Sports", "Agriculture / Farming": "Farm & Ranch", "Agritourism": "Farm & Ranch", "Animal Welfare": "Pets & Animals", "Automotive": "Vehicles & Transportation", "Aviation": "Vehicles & Transportation", "Badminton": "Sports", "Baking & Desserts": "Food & Drink", "Ballet": "Dance", "Ballroom & Social Dance": "Dance", "Barbecue": "Food & Drink", "Barre": "Fitness", "Baseball": "Sports", "Basketball": "Sports", "Beauty & Cosmetics": "Fashion & Beauty", "Beer": "Food & Drink", "Billiards & Pool": "Hobbies & Games", "Bingo": "Hobbies & Games", "Birding": "Outdoors & Nature", "Black History Month": "Holidays", "Board Games": "Hobbies & Games", "Boating": "Vehicles & Transportation", "Book Clubs": "Books & Literature", "Books & Authors": "Books & Literature", "Bowling": "Hobbies & Games", "Boxing / MMA": "Sports", "Breathwork": "Wellness & Healing Arts", "Bridal & Weddings": "Fashion & Beauty", "Buddhism": "Religion & Spirituality", "Burlesque / Cabaret": "Theater & Live Performance", "Camping": "Outdoors & Nature", "Card Games": "Hobbies & Games", "Cardio & Conditioning": "Fitness", "Cats": "Pets & Animals", "Ceramics & Pottery": "Visual Arts", "Ceremonies & Circles": "Wellness & Healing Arts", "Charity & Philanthropy": "Civic & Community", "Cheerleading": "Sports", "Choral & Vocal": "Music", "Christianity": "Religion & Spirituality", "Christmas": "Holidays", "Cinco de Mayo": "Holidays", "Circus / Acrobatics": "Theater & Live Performance", "Civic Ceremonies": "Civic & Community", "Club & DJ Nights": "Nightlife & Social", "Coffee & Tea": "Food & Drink", "Collecting": "Hobbies & Games", "Community Celebrations": "Civic & Community", "Contemporary / Modern Dance": "Dance", "Contests & Giveaways": "Hobbies & Games", "Cooking / Culinary": "Food & Drink", "Cornhole": "Hobbies & Games", "Cosplay": "Hobbies & Games", "County Fairs": "Farm & Ranch", "Crafts & Making": "Visual Arts", "Cultural Heritage": "History & Heritage", "Cycling": "Sports", "Dance Fitness": "Fitness", "Darts": "Hobbies & Games", "Deals": "Food & Drink", "Digital & New Media": "Visual Arts", "Disability Programs": "Civic & Community", "Diwali": "Holidays", "Dogs": "Pets & Animals", "Drag": "Theater & Live Performance", "D\u00eda de los Muertos": "Holidays", "Early Childhood Education": "Education", "Easter": "Holidays", "Emergency Preparedness": "Civic & Community", "Energy Work": "Wellness & Healing Arts", "Entrepreneurship": "Business & Professional", "Environmental & Conservation": "Outdoors & Nature", "Equestrian": "Sports", "Fandom": "Hobbies & Games", "Farmers Markets": "Food & Drink", "Fashion Shows": "Fashion & Beauty", "Father's Day": "Holidays", "Fiber & Textile Arts": "Visual Arts", "Figure Skating": "Sports", "Film Screenings": "Film & Screen", "Filmmaking": "Film & Screen", "Finance & Investing": "Business & Professional", "Fishing": "Outdoors & Nature", "Folk & Traditional Dance": "Dance", "Food Trucks": "Food & Drink", "Football": "Sports", "Fourth of July": "Holidays", "Gambling": "Hobbies & Games", "Gardening": "Home & Garden", "Genealogy": "History & Heritage", "Golf": "Sports", "Gymnastics": "Sports", "Halloween": "Holidays", "Hanukkah": "Holidays", "Health Education": "Health", "Health Screenings & Clinics": "Health", "Herbalism & Holistic Health": "Wellness & Healing Arts", "Higher Education": "Education", "Hiking": "Outdoors & Nature", "Hinduism": "Religion & Spirituality", "Hockey": "Sports", "Holi": "Holidays", "Home Improvement & DIY": "Home & Garden", "Horses": "Pets & Animals", "Hunting": "Outdoors & Nature", "Improv": "Comedy", "Indigenous Peoples Day": "Holidays", "Indoor Cycling": "Fitness", "Interfaith": "Religion & Spirituality", "Islam": "Religion & Spirituality", "Judaism": "Religion & Spirituality", "Juneteenth": "Holidays", "K-12 School Events": "Education", "Karaoke": "Music", "Kayaking / Paddling": "Sports", "Kwanzaa": "Holidays", "Labor Day": "Holidays", "Lacrosse": "Sports", "Language Learning": "Education", "Legal & Civic Services": "Business & Professional", "Live Music": "Music", "Livestock": "Farm & Ranch", "Local Government": "Civic & Community", "Local History": "History & Heritage", "Lunar New Year": "Holidays", "MLK Day": "Holidays", "Magic": "Theater & Live Performance", "Mardi Gras": "Holidays", "Martial Arts": "Sports", "Meditation / Mindfulness": "Wellness & Healing Arts", "Memorial Day": "Holidays", "Mental Health": "Health", "Mother's Day": "Holidays", "Motorcycle": "Vehicles & Transportation", "Motorsports": "Sports", "Museums & Historic Sites": "History & Heritage", "Natural Medicine": "Wellness & Healing Arts", "Nature Walks": "Outdoors & Nature", "Nature Wellness": "Wellness & Healing Arts", "Networking": "Business & Professional", "New Age / Metaphysical": "Religion & Spirituality", "New Year's Eve": "Holidays", "Nutrition": "Wellness & Healing Arts", "Oktoberfest": "Holidays", "Opera": "Music", "Orchestral & Symphonic": "Music", "Outdoor Skills & Safety": "Outdoors & Nature", "Painting & Drawing": "Visual Arts", "Passover": "Holidays", "Photography": "Visual Arts", "Pickleball": "Sports", "Pilates": "Fitness", "Pinball": "Hobbies & Games", "Ping-Pong": "Sports", "Poetry / Spoken Word": "Books & Literature", "Politics & Elections": "Civic & Community", "Pop-Up Shops": "Shopping", "Pride": "Holidays", "Professional Development": "Business & Professional", "Public Safety": "Civic & Community", "Puppetry": "Theater & Live Performance", "RV / Camper": "Vehicles & Transportation", "Racquet Sports": "Sports", "Ramadan & Eid": "Holidays", "Real Estate": "Home & Garden", "Recycling": "Civic & Community", "Reptiles & Amphibians": "Pets & Animals", "Resale & Secondhand": "Shopping", "Restaurants & Dining": "Food & Drink", "Retreats": "Wellness & Healing Arts", "Rock Climbing": "Sports", "Rodeo": "Sports", "Rosh Hashanah": "Holidays", "Rowing": "Sports", "Rugby": "Sports", "Running": "Sports", "Safety & First Aid Training": "Health", "Sailing": "Sports", "Science": "Education", "Sculpture & 3D Art": "Visual Arts", "Self-Care & Spa": "Wellness & Healing Arts", "Service Clubs": "Civic & Community", "Sikhism": "Religion & Spirituality", "Singles & Dating": "Nightlife & Social", "Skateboarding & Action Sports": "Sports", "Snow Sports": "Sports", "Soccer": "Sports", "Softball": "Sports", "Somatics & Bodywork": "Wellness & Healing Arts", "Sound Healing": "Wellness & Healing Arts", "Spirits & Cocktails": "Food & Drink", "St. Patrick's Day": "Holidays", "Stand-Up": "Comedy", "Stargazing": "Outdoors & Nature", "Street Art & Murals": "Visual Arts", "Strength": "Fitness", "Stress & Sleep": "Wellness & Healing Arts", "Stretch & Mobility": "Fitness", "Support & Recovery": "Health", "Swimming / Diving": "Sports", "Tai Chi & Qigong": "Wellness & Healing Arts", "Tap Dance": "Dance", "Technology / STEM": "Education", "Television & Streaming": "Film & Screen", "Tennis": "Sports", "Thanksgiving": "Holidays", "Theater & Plays": "Theater & Live Performance", "Track & Field": "Sports", "Trains & Rail": "Vehicles & Transportation", "Trivia": "Hobbies & Games", "Vaisakhi": "Holidays", "Valentine's Day": "Holidays", "Vesak": "Holidays", "Veterans & Military": "Civic & Community", "Veterans Day": "Holidays", "Video Games / Esports": "Hobbies & Games", "Volleyball": "Sports", "Walking": "Fitness", "Weight Loss": "Health", "Wellness Fairs": "Wellness & Healing Arts", "Wine": "Food & Drink", "Worship": "Religion & Spirituality", "Wrestling": "Sports", "Writing": "Books & Literature", "Yoga": "Wellness & Healing Arts", "Yoga Fusion": "Fitness", "Yom Kippur": "Holidays", "Youth Programs": "Civic & Community"};
+var DEF=(typeof S!=='undefined'&&S.cats&&S.cats.size)?new Set(S.cats):null;
+if(typeof TIER1!=='undefined')LISTS.push(TIER1);if(typeof TIER2!=='undefined')LISTS.push(TIER2);if(typeof TIER3!=='undefined')LISTS.push(TIER3);if(typeof CAT_ORDER!=='undefined')LISTS.push(CAT_ORDER);
+LISTS.forEach(function(L){L.forEach(function(c){if((cnt[c]||0)>=MIN&&c.indexOf(' - ')<0&&big.indexOf(c)<0&&EXC.indexOf(c)<0&&(!DEF||DEF.has(c)))big.push(c);});});
+big.forEach(function(C){var tc={};
+EV.forEach(function(e){var cs=e.cats||[e.cat];if(cs.indexOf(C)<0)return;var t='Other';(e.topics||[]).some(function(x){if(TP[x]===C){t=x;return true;}return false;});var lab=C+' - '+t;tc[t]=(tc[t]||0)+1;
+if(e.cats)e.cats=e.cats.map(function(c){return c===C?lab:c;});if(e.cat===C)e.cat=lab;e._st=null;});
+var subs=Object.keys(tc).filter(function(t){return t!=='Other';}).sort(function(a,b){return (tc[b]-tc[a])||(a<b?-1:1);});if(tc.Other)subs.push('Other');
+var labs=subs.map(function(t){return C+' - '+t;});
+LISTS.forEach(function(L){var i=L.indexOf(C);if(i>=0)L.splice.apply(L,[i,1].concat(labs));});
+if(typeof S!=='undefined'&&S.cats&&S.cats.has(C)){S.cats.delete(C);labs.forEach(function(l){S.cats.add(l);});}
+labs.forEach(function(l){if(ICONS[C])ICONS[l]=ICONS[C];if(typeof CAT_COLORS!=='undefined'&&CAT_COLORS[C]){CAT_COLORS[l]=CAT_COLORS[C];css+='.chip[data-c="'+l+'"] svg{background:'+CAT_COLORS[C]+'}';}});
+G.push([C,subs]);});
+if(css){var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}
+window.__ecdG=G;})();
+;(function(){const box=host.querySelector('#chips');if(!box)return;const doc=box.ownerDocument;const G=window.__ecdG||[];if(!G.length)return;
+let OPEN={};
+const save=function(){try{localStorage.setItem('t3open',JSON.stringify(OPEN));}catch(e){}};
+if(!doc.getElementById('ecdsgcss')){const st=doc.createElement('style');st.id='ecdsgcss';st.textContent='.sportgrp{display:inline-flex;align-items:stretch;vertical-align:middle}.sportgrp.closed .chip:not(.sghead){display:none!important}.sportgrp .sghead .pm{margin:-6px -8px -6px 8px;padding:6px 10px 6px 6px;font-weight:700;font-size:14px;line-height:1;cursor:pointer;opacity:.8}.sportgrp .sghead .pm:hover{opacity:1;background:rgba(0,0,0,.06)}.sportgrp .sghead.part{box-shadow:inset 0 0 0 2px rgba(0,0,0,.38)}.t3hint{margin-left:auto;align-self:center;font-size:11px;font-style:italic;opacity:.6;white-space:nowrap;padding:0 6px}.flabel .t3hint2{display:block;margin-top:6px;font-size:9px;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;line-height:1.25;opacity:.65;max-width:72px}.sportgrp{flex-wrap:wrap;gap:6px}.sportgrp .chip:not(.sghead):not(.on){background:color-mix(in srgb,var(--gc,#888) 16%,#fff)!important}.sportgrp.open .chip:not(.sghead) svg{display:none}';doc.head.appendChild(st);}
+const chipsOf=function(P){return [].slice.call(box.querySelectorAll('.chip')).filter(function(x){return (x.dataset.c||'').indexOf(P)===0;});};
+const fix=function(){mo.disconnect();G.forEach(function(gr){const P=gr[0]+' - ';const ch=chipsOf(P);if(!ch.length)return;
+let g=null;[].forEach.call(box.querySelectorAll('.sportgrp'),function(x){if(x.getAttribute('data-g')===gr[0])g=x;});
+if(!g){g=doc.createElement('span');g.className='sportgrp';g.setAttribute('data-g',gr[0]);
+const hd=doc.createElement('button');hd.type='button';hd.className='chip sghead';hd.title='Select all of '+gr[0];
+const ic=ch[0].querySelector('svg');let bg='';try{bg=ic?doc.defaultView.getComputedStyle(ic).backgroundColor:'';}catch(e){}
+if(bg)g.style.setProperty('--gc',bg);hd.innerHTML=(ic?ic.outerHTML:'')+'<span class="hn"></span><span class="n"></span><span class="pm"></span>';
+const hs=hd.querySelector('svg');if(hs){hs.removeAttribute('style');if(bg)hs.style.background=bg;}
+hd.querySelector('.hn').textContent=gr[0];
+hd.querySelector('.pm').title='Show or hide the types under '+gr[0];hd.addEventListener('click',function(ev){ev.stopPropagation();if(ev.target.closest('.pm')){OPEN[gr[0]]=!OPEN[gr[0]];save();fix();return;}const L=gr[1].map(function(n){return P+n;});const all=L.every(function(c){return S.cats.has(c);});L.forEach(function(c){if(all)S.cats.delete(c);else S.cats.add(c);});render();});
+g.appendChild(hd);}
+if(g.parentNode!==box)box.insertBefore(g,ch[0]);
+gr[1].forEach(function(n){const c=ch.filter(function(x){return x.dataset.c===P+n;})[0];if(c){g.appendChild(c);[].forEach.call(c.childNodes,function(t){if(t.nodeType===3&&t.nodeValue.indexOf(P)===0)t.nodeValue=t.nodeValue.slice(P.length);});}});
+let tot=0;ch.forEach(function(c){const nn=c.querySelector('.n');tot+=nn?(parseInt(nn.textContent,10)||0):0;});
+const open=!!OPEN[gr[0]];const hd=g.querySelector('.sghead');
+g.classList.toggle('closed',!open);g.classList.toggle('open',open);
+const non=ch.filter(function(c){return c.classList.contains('on');}).length;hd.classList.toggle('on',non>0&&non===ch.length);hd.classList.toggle('part',non>0&&non<ch.length);hd.classList.toggle('off',tot===0);
+hd.querySelector('.n').textContent=tot;hd.querySelector('.pm').textContent=open?'−':'+';});
+const lab=box.parentNode&&box.parentNode.querySelector('.flabel');if(lab&&!lab.querySelector('.t3hint2')){const h2=doc.createElement('span');h2.className='t3hint2';h2.textContent='Click the + to see subtypes';lab.appendChild(h2);}mo.observe(box,{childList:true});};const mo=new MutationObserver(fix);mo.observe(box,{childList:true});fix();try{doc.defaultView.addEventListener('resize',fix);}catch(e){}})();
+/*ECD-SUBTYPES-END*/host.querySelector('#chips').addEventListener('click',ev=>{
     const b=ev.target.closest('[data-c]'); if(!b)return;
     const c=b.dataset.c;
     if(S.cats.has(c)) S.cats.delete(c); else S.cats.add(c);
@@ -3276,7 +3399,7 @@ function buildFilterBar(host){
 
 function renderChips(){
   const counts=catCounts();
-  const CHIP_TIER={"Visual Arts": 0, "Theater & Live Performance": 0, "Dance": 0, "Music": 0, "Books & Literature": 0, "Film & Screen": 0, "Comedy": 0, "Food & Drink": 1, "Holidays": 1, "Outdoors & Nature": 1, "Hobbies & Games": 1, "Nightlife & Social": 1, "Shopping": 1, "Education": 1, "Fashion & Beauty": 1, "History & Heritage": 1};const order=CAT_ORDER.filter(c=>counts[c]||S.cats.has(c)).sort((a,b)=>((CHIP_TIER[a]??2)-(CHIP_TIER[b]??2))||((counts[b]||0)-(counts[a]||0))||(CAT_ORDER.indexOf(a)-CAT_ORDER.indexOf(b)));
+  const CHIP_TIER={"Visual Arts": 0, "Theater & Live Performance": 0, "Dance": 0, "Music": 0, "Books & Literature": 0, "Film & Screen": 0, "Comedy": 0, "Food & Drink": 1, "Holidays": 1, "Outdoors & Nature": 1, "Nightlife & Social": 1, "Shopping": 1, "Education": 1, "Fashion & Beauty": 1, "History & Heritage": 1};const order=CAT_ORDER.filter(c=>counts[c]||S.cats.has(c)).sort((a,b)=>((CHIP_TIER[String(a).split(' - ')[0]]??2)-(CHIP_TIER[String(b).split(' - ')[0]]??2))||((counts[b]||0)-(counts[a]||0))||(CAT_ORDER.indexOf(a)-CAT_ORDER.indexOf(b)));
   document.getElementById('chips').innerHTML = order.map(c=>{
     const on=S.cats.has(c), n=counts[c]||0;
     return '<button class="chip'+(on?' on':(n===0?' off':''))+'" data-c="'+c+'">'
@@ -3410,7 +3533,7 @@ function openDrawer(e){
   window._drE=e;
   drawer.innerHTML='<div class="dr-hero">'
     +'<button class="dr-close" id="drx" aria-label="Close">&times;</button>'
-    +'<span class="tagw">'+icon(e.cat,13)+esc(e.cat)+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tagw tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
+    +'<span class="tagw">'+icon(e.cat,13)+esc((window.__cl||String)(e.cat))+'</span>'+(e.cats||[]).slice(1).map(function(c){return '<span class="tagw tag2">'+icon(c,13)+esc(c)+'</span>';}).join('')
     +'<h2>'+esc(e.name)+'</h2></div>'
     +'<div class="dr-body">'
     +'<div class="dr-row"><span>When</span><span><b>'+fmtWhen(e)+'</b><br>'
