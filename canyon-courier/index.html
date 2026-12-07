@@ -1706,7 +1706,7 @@ window.openReport=function(e,mode){
   var t=sub?'Submit an event':(e?'Wrong details':'Comment');
   dr.innerHTML='<div class="dr-hero"><button class="dr-close" id="drx" aria-label="Close">&times;</button>'
     +'<span class="tagw">Tell LocalBeat</span><h2>'+(sub?'Submit an event':(e?'Something wrong with this listing?':'Errors, omissions, comments?'))+'</h2></div>'
-    +'<div class="dr-body"><p style="margin:2px 0 10px;font-size:14px;color:var(--ink-mute)">'+(sub?'Hosting an event in the foothills? Tell us about it and we\u2019ll add it to the calendar.':'Help keep the foothills calendar accurate. LocalBeat reviews every note.')+'</p>'
+    +'<div class="dr-body"><div class="cc-notyet">This functionality is not working yet</div><p style="margin:2px 0 10px;font-size:14px;color:var(--ink-mute)">'+(sub?'Hosting an event in the foothills? Tell us about it and we\u2019ll add it to the calendar.':'Help keep the foothills calendar accurate. LocalBeat reviews every note.')+'</p>'
     +(e?'<div class="rp-ctx"><b>About:</b> '+escH(e.name)+' · '+escH(when(e))+' · '+escH(e.venue||'')+'</div>':'')
     +'<span class="rp-lbl">What’s this about?</span><div class="rp-types">'
     +TYPES.map(function(x){return '<button type="button" data-t="'+escH(x)+'"'+(x===t?' class="on"':'')+'>'+escH(x)+'</button>';}).join('')+'</div>'
@@ -2200,6 +2200,7 @@ a{color:#31525B}
 .card-top .tag{grid-column:2;justify-self:end;margin:0 !important;padding-top:4px;white-space:nowrap}
 .card-top:has(.chev){grid-template-columns:minmax(0,1fr) auto auto}
 .card-top .chev{grid-column:3;grid-row:1;align-self:center;margin:0}
+.cc-notyet{margin:4px 0 16px;padding:16px 18px;border:3px double #F4EFE4;outline:2px solid #A8402B;background:#A8402B;color:#F4EFE4;text-align:center;font:600 26px/1.15 'Oswald','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .card-top .cc-tags{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .card-top .cc-tags.cc-one{flex-direction:row;align-items:flex-start;column-gap:16px}
 @media (max-width:520px){.card-top,.card-top:has(.chev){grid-template-columns:1fr}.card-top h3{grid-row:auto}.card-top .chev{display:none}
@@ -3136,7 +3137,7 @@ window.openReport=function(e,mode){
   var t=sub?'Submit an event':(e?'Wrong details':'Comment');
   dr.innerHTML='<div class="dr-hero"><button class="dr-close" id="drx" aria-label="Close">&times;</button>'
     +'<span class="tagw">Tell LocalBeat</span><h2>'+(sub?'Submit an event':(e?'Something wrong with this listing?':'Errors, omissions, comments?'))+'</h2></div>'
-    +'<div class="dr-body"><p style="margin:2px 0 10px;font-size:14px;color:var(--ink-mute)">'+(sub?'Hosting an event in the foothills? Tell us about it and we\u2019ll add it to the calendar.':'Help keep the foothills calendar accurate. LocalBeat reviews every note.')+'</p>'
+    +'<div class="dr-body"><div class="cc-notyet">This functionality is not working yet</div><p style="margin:2px 0 10px;font-size:14px;color:var(--ink-mute)">'+(sub?'Hosting an event in the foothills? Tell us about it and we\u2019ll add it to the calendar.':'Help keep the foothills calendar accurate. LocalBeat reviews every note.')+'</p>'
     +(e?'<div class="rp-ctx"><b>About:</b> '+escH(e.name)+' · '+escH(when(e))+' · '+escH(e.venue||'')+'</div>':'')
     +'<span class="rp-lbl">What’s this about?</span><div class="rp-types">'
     +TYPES.map(function(x){return '<button type="button" data-t="'+escH(x)+'"'+(x===t?' class="on"':'')+'>'+escH(x)+'</button>';}).join('')+'</div>'
@@ -3630,6 +3631,7 @@ a{color:#31525B}
 .card-top .tag{grid-column:2;justify-self:end;margin:0 !important;padding-top:4px;white-space:nowrap}
 .card-top:has(.chev){grid-template-columns:minmax(0,1fr) auto auto}
 .card-top .chev{grid-column:3;grid-row:1;align-self:center;margin:0}
+.cc-notyet{margin:4px 0 16px;padding:16px 18px;border:3px double #F4EFE4;outline:2px solid #A8402B;background:#A8402B;color:#F4EFE4;text-align:center;font:600 26px/1.15 'Oswald','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .card-top .cc-tags{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .card-top .cc-tags.cc-one{flex-direction:row;align-items:flex-start;column-gap:16px}
 @media (max-width:520px){.card-top,.card-top:has(.chev){grid-template-columns:1fr}.card-top h3{grid-row:auto}.card-top .chev{display:none}
@@ -4607,7 +4609,7 @@ window.openReport=function(e,mode){
   var t=sub?'Submit an event':(e?'Wrong details':'Comment');
   dr.innerHTML='<div class="dr-hero"><button class="dr-close" id="drx" aria-label="Close">&times;</button>'
     +'<span class="tagw">Tell LocalBeat</span><h2>'+(sub?'Submit an event':(e?'Something wrong with this listing?':'Errors, omissions, comments?'))+'</h2></div>'
-    +'<div class="dr-body"><p style="margin:2px 0 10px;font-size:14px;color:var(--ink-mute)">'+(sub?'Hosting an event in the foothills? Tell us about it and we\u2019ll add it to the calendar.':'Help keep the foothills calendar accurate. LocalBeat reviews every note.')+'</p>'
+    +'<div class="dr-body"><div class="cc-notyet">This functionality is not working yet</div><p style="margin:2px 0 10px;font-size:14px;color:var(--ink-mute)">'+(sub?'Hosting an event in the foothills? Tell us about it and we\u2019ll add it to the calendar.':'Help keep the foothills calendar accurate. LocalBeat reviews every note.')+'</p>'
     +(e?'<div class="rp-ctx"><b>About:</b> '+escH(e.name)+' · '+escH(when(e))+' · '+escH(e.venue||'')+'</div>':'')
     +'<span class="rp-lbl">What’s this about?</span><div class="rp-types">'
     +TYPES.map(function(x){return '<button type="button" data-t="'+escH(x)+'"'+(x===t?' class="on"':'')+'>'+escH(x)+'</button>';}).join('')+'</div>'
@@ -5101,6 +5103,7 @@ a{color:#31525B}
 .card-top .tag{grid-column:2;justify-self:end;margin:0 !important;padding-top:4px;white-space:nowrap}
 .card-top:has(.chev){grid-template-columns:minmax(0,1fr) auto auto}
 .card-top .chev{grid-column:3;grid-row:1;align-self:center;margin:0}
+.cc-notyet{margin:4px 0 16px;padding:16px 18px;border:3px double #F4EFE4;outline:2px solid #A8402B;background:#A8402B;color:#F4EFE4;text-align:center;font:600 26px/1.15 'Oswald','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .card-top .cc-tags{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .card-top .cc-tags.cc-one{flex-direction:row;align-items:flex-start;column-gap:16px}
 @media (max-width:520px){.card-top,.card-top:has(.chev){grid-template-columns:1fr}.card-top h3{grid-row:auto}.card-top .chev{display:none}
