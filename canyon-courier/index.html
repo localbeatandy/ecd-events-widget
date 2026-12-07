@@ -2250,13 +2250,15 @@ function go(){
   /* card height (v14): tags stay on one line ('Visual Arts · Exhibits'); only when that makes the title
      beside them wrap do they split onto two lines. Topic chips that just repeat the tag are dropped. */
   function splitTags(){
+    /* Batched (Dec 6): all the changes first, then one measuring pass, so the browser lays the list out
+       two or three times per redraw instead of once per card (that made unselecting a section slow). */
     document.querySelectorAll('.tag:not([data-cc])').forEach(function(t){t.setAttribute('data-cc','1');
       var tn=[].find.call(t.childNodes,function(n){return n.nodeType===3&&n.textContent.indexOf(' - ')>0;});if(!tn)return;
       var p=tn.textContent.split(' - '),s=document.createElement('span');s.className='cc-tagtxt';
       s.innerHTML=esc(p[0])+'<small>'+esc(p.slice(1).join(' - '))+'</small>';t.replaceChild(s,tn);});
+    var todo=[];
     document.querySelectorAll('.card:not([data-ccf])').forEach(function(c){
-      var h=c.querySelector('.card-top h3'),top=c.querySelector('.card-top');if(!h||!top||!h.offsetHeight)return;
-      c.setAttribute('data-ccf','1');
+      var h=c.querySelector('.card-top h3'),top=c.querySelector('.card-top');if(!h||!top)return;
       var seen={};c.querySelectorAll('.card-top .tag').forEach(function(t){t.textContent.split(/ - |·/).forEach(function(x){seen[x.trim().toLowerCase()]=1;});
         var sm=t.querySelector('small');if(sm)seen[sm.textContent.trim().toLowerCase()]=1;});
       c.querySelectorAll('.topic').forEach(function(tp){if(seen[tp.textContent.trim().toLowerCase()])tp.remove();});
@@ -2265,12 +2267,21 @@ function go(){
       if(tg.length>1){var g=document.createElement('span');g.className='cc-tags';top.insertBefore(g,tg[0]);tg.forEach(function(t){g.appendChild(t);});}
       var grp=top.querySelector('.cc-tags');
       top.classList.remove('cc-split');if(grp)grp.classList.add('cc-one');
-      if(window.innerWidth<=520)return;
-      var cs0=getComputedStyle(h),lh0=parseFloat(cs0.lineHeight)||parseFloat(cs0.fontSize)*1.2;
-      if(grp&&h.offsetHeight>lh0*1.5)grp.classList.remove('cc-one');   /* side by side only while the title stays on one line */
-      var cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2;
-      if(h.offsetHeight>lh*1.5&&top.querySelector('.cc-tagtxt'))top.classList.add('cc-split');});
+      todo.push({c:c,h:h,top:top,grp:grp,txt:!!top.querySelector('.cc-tagtxt')});});
+    if(!todo.length)return;
+    if(window.innerWidth<=520){todo.forEach(function(x){x.c.setAttribute('data-ccf','1');});return;}
+    var cs=getComputedStyle(todo[0].h),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2,lim=lh*1.5;
+    /* pass 1: which titles wrap with the tags side by side (one layout) */
+    todo.forEach(function(x){x.hh=x.h.offsetHeight;});
+    todo=todo.filter(function(x){if(!x.hh)return false;x.c.setAttribute('data-ccf','1');return true;});   /* hidden cards: try again when shown */
+    var w1=todo.filter(function(x){return x.grp&&x.hh>lim;});
+    w1.forEach(function(x){x.grp.classList.remove('cc-one');});   /* stack them */
+    /* pass 2: titles that still wrap get two-line tags (one more layout) */
+    var w2=todo.filter(function(x){return x.txt&&(x.grp&&w1.indexOf(x)>=0?true:x.hh>lim);});
+    w2.forEach(function(x){x.hh2=x.h.offsetHeight;});
+    w2.forEach(function(x){if(x.hh2>lim)x.top.classList.add('cc-split');});
   }
+
   var st2=null;new MutationObserver(function(){if(st2)return;st2=setTimeout(function(){st2=null;splitTags();},0);}).observe(document.body,{childList:true,subtree:true});
   function refit(){document.querySelectorAll('.card[data-ccf]').forEach(function(c){c.removeAttribute('data-ccf');});splitTags();}
   var st3=null;window.addEventListener('resize',function(){clearTimeout(st3);st3=setTimeout(refit,120);});
@@ -3681,13 +3692,15 @@ function go(){
   /* card height (v14): tags stay on one line ('Visual Arts · Exhibits'); only when that makes the title
      beside them wrap do they split onto two lines. Topic chips that just repeat the tag are dropped. */
   function splitTags(){
+    /* Batched (Dec 6): all the changes first, then one measuring pass, so the browser lays the list out
+       two or three times per redraw instead of once per card (that made unselecting a section slow). */
     document.querySelectorAll('.tag:not([data-cc])').forEach(function(t){t.setAttribute('data-cc','1');
       var tn=[].find.call(t.childNodes,function(n){return n.nodeType===3&&n.textContent.indexOf(' - ')>0;});if(!tn)return;
       var p=tn.textContent.split(' - '),s=document.createElement('span');s.className='cc-tagtxt';
       s.innerHTML=esc(p[0])+'<small>'+esc(p.slice(1).join(' - '))+'</small>';t.replaceChild(s,tn);});
+    var todo=[];
     document.querySelectorAll('.card:not([data-ccf])').forEach(function(c){
-      var h=c.querySelector('.card-top h3'),top=c.querySelector('.card-top');if(!h||!top||!h.offsetHeight)return;
-      c.setAttribute('data-ccf','1');
+      var h=c.querySelector('.card-top h3'),top=c.querySelector('.card-top');if(!h||!top)return;
       var seen={};c.querySelectorAll('.card-top .tag').forEach(function(t){t.textContent.split(/ - |·/).forEach(function(x){seen[x.trim().toLowerCase()]=1;});
         var sm=t.querySelector('small');if(sm)seen[sm.textContent.trim().toLowerCase()]=1;});
       c.querySelectorAll('.topic').forEach(function(tp){if(seen[tp.textContent.trim().toLowerCase()])tp.remove();});
@@ -3696,12 +3709,21 @@ function go(){
       if(tg.length>1){var g=document.createElement('span');g.className='cc-tags';top.insertBefore(g,tg[0]);tg.forEach(function(t){g.appendChild(t);});}
       var grp=top.querySelector('.cc-tags');
       top.classList.remove('cc-split');if(grp)grp.classList.add('cc-one');
-      if(window.innerWidth<=520)return;
-      var cs0=getComputedStyle(h),lh0=parseFloat(cs0.lineHeight)||parseFloat(cs0.fontSize)*1.2;
-      if(grp&&h.offsetHeight>lh0*1.5)grp.classList.remove('cc-one');   /* side by side only while the title stays on one line */
-      var cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2;
-      if(h.offsetHeight>lh*1.5&&top.querySelector('.cc-tagtxt'))top.classList.add('cc-split');});
+      todo.push({c:c,h:h,top:top,grp:grp,txt:!!top.querySelector('.cc-tagtxt')});});
+    if(!todo.length)return;
+    if(window.innerWidth<=520){todo.forEach(function(x){x.c.setAttribute('data-ccf','1');});return;}
+    var cs=getComputedStyle(todo[0].h),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2,lim=lh*1.5;
+    /* pass 1: which titles wrap with the tags side by side (one layout) */
+    todo.forEach(function(x){x.hh=x.h.offsetHeight;});
+    todo=todo.filter(function(x){if(!x.hh)return false;x.c.setAttribute('data-ccf','1');return true;});   /* hidden cards: try again when shown */
+    var w1=todo.filter(function(x){return x.grp&&x.hh>lim;});
+    w1.forEach(function(x){x.grp.classList.remove('cc-one');});   /* stack them */
+    /* pass 2: titles that still wrap get two-line tags (one more layout) */
+    var w2=todo.filter(function(x){return x.txt&&(x.grp&&w1.indexOf(x)>=0?true:x.hh>lim);});
+    w2.forEach(function(x){x.hh2=x.h.offsetHeight;});
+    w2.forEach(function(x){if(x.hh2>lim)x.top.classList.add('cc-split');});
   }
+
   var st2=null;new MutationObserver(function(){if(st2)return;st2=setTimeout(function(){st2=null;splitTags();},0);}).observe(document.body,{childList:true,subtree:true});
   function refit(){document.querySelectorAll('.card[data-ccf]').forEach(function(c){c.removeAttribute('data-ccf');});splitTags();}
   var st3=null;window.addEventListener('resize',function(){clearTimeout(st3);st3=setTimeout(refit,120);});
@@ -5153,13 +5175,15 @@ function go(){
   /* card height (v14): tags stay on one line ('Visual Arts · Exhibits'); only when that makes the title
      beside them wrap do they split onto two lines. Topic chips that just repeat the tag are dropped. */
   function splitTags(){
+    /* Batched (Dec 6): all the changes first, then one measuring pass, so the browser lays the list out
+       two or three times per redraw instead of once per card (that made unselecting a section slow). */
     document.querySelectorAll('.tag:not([data-cc])').forEach(function(t){t.setAttribute('data-cc','1');
       var tn=[].find.call(t.childNodes,function(n){return n.nodeType===3&&n.textContent.indexOf(' - ')>0;});if(!tn)return;
       var p=tn.textContent.split(' - '),s=document.createElement('span');s.className='cc-tagtxt';
       s.innerHTML=esc(p[0])+'<small>'+esc(p.slice(1).join(' - '))+'</small>';t.replaceChild(s,tn);});
+    var todo=[];
     document.querySelectorAll('.card:not([data-ccf])').forEach(function(c){
-      var h=c.querySelector('.card-top h3'),top=c.querySelector('.card-top');if(!h||!top||!h.offsetHeight)return;
-      c.setAttribute('data-ccf','1');
+      var h=c.querySelector('.card-top h3'),top=c.querySelector('.card-top');if(!h||!top)return;
       var seen={};c.querySelectorAll('.card-top .tag').forEach(function(t){t.textContent.split(/ - |·/).forEach(function(x){seen[x.trim().toLowerCase()]=1;});
         var sm=t.querySelector('small');if(sm)seen[sm.textContent.trim().toLowerCase()]=1;});
       c.querySelectorAll('.topic').forEach(function(tp){if(seen[tp.textContent.trim().toLowerCase()])tp.remove();});
@@ -5168,12 +5192,21 @@ function go(){
       if(tg.length>1){var g=document.createElement('span');g.className='cc-tags';top.insertBefore(g,tg[0]);tg.forEach(function(t){g.appendChild(t);});}
       var grp=top.querySelector('.cc-tags');
       top.classList.remove('cc-split');if(grp)grp.classList.add('cc-one');
-      if(window.innerWidth<=520)return;
-      var cs0=getComputedStyle(h),lh0=parseFloat(cs0.lineHeight)||parseFloat(cs0.fontSize)*1.2;
-      if(grp&&h.offsetHeight>lh0*1.5)grp.classList.remove('cc-one');   /* side by side only while the title stays on one line */
-      var cs=getComputedStyle(h),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2;
-      if(h.offsetHeight>lh*1.5&&top.querySelector('.cc-tagtxt'))top.classList.add('cc-split');});
+      todo.push({c:c,h:h,top:top,grp:grp,txt:!!top.querySelector('.cc-tagtxt')});});
+    if(!todo.length)return;
+    if(window.innerWidth<=520){todo.forEach(function(x){x.c.setAttribute('data-ccf','1');});return;}
+    var cs=getComputedStyle(todo[0].h),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2,lim=lh*1.5;
+    /* pass 1: which titles wrap with the tags side by side (one layout) */
+    todo.forEach(function(x){x.hh=x.h.offsetHeight;});
+    todo=todo.filter(function(x){if(!x.hh)return false;x.c.setAttribute('data-ccf','1');return true;});   /* hidden cards: try again when shown */
+    var w1=todo.filter(function(x){return x.grp&&x.hh>lim;});
+    w1.forEach(function(x){x.grp.classList.remove('cc-one');});   /* stack them */
+    /* pass 2: titles that still wrap get two-line tags (one more layout) */
+    var w2=todo.filter(function(x){return x.txt&&(x.grp&&w1.indexOf(x)>=0?true:x.hh>lim);});
+    w2.forEach(function(x){x.hh2=x.h.offsetHeight;});
+    w2.forEach(function(x){if(x.hh2>lim)x.top.classList.add('cc-split');});
   }
+
   var st2=null;new MutationObserver(function(){if(st2)return;st2=setTimeout(function(){st2=null;splitTags();},0);}).observe(document.body,{childList:true,subtree:true});
   function refit(){document.querySelectorAll('.card[data-ccf]').forEach(function(c){c.removeAttribute('data-ccf');});splitTags();}
   var st3=null;window.addEventListener('resize',function(){clearTimeout(st3);st3=setTimeout(refit,120);});
