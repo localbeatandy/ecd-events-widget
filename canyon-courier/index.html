@@ -1467,12 +1467,11 @@ try{
         if(markers.length){map.fitBounds(L.featureGroup(markers).getBounds().pad(0.18),{maxZoom:12,animate:false});
           if(map.getSize().x>600) map.setZoom(Math.min(map.getZoom()+1,13),{animate:false});}}
       _mw=w;}).observe(document.getElementById('map'));
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-      {attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors', maxZoom:16}).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, &copy; OpenStreetMap contributors', maxZoom:16}).addTo(map);
     /* town & road labels (Esri reference layer) — under the pins */
     map.createPane('labels'); map.getPane('labels').style.zIndex=450; map.getPane('labels').style.pointerEvents='none';
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-      {maxZoom:16, pane:'labels'}).addTo(map);
+    /* Canyon Courier: no gray-canvas labels - the street map has its own */
     /* Evergreen's own label sits under the pin cluster, so add a brand label just west of town */
     L.marker([39.6335,-105.345],{interactive:false,keyboard:false,pane:'tooltipPane',
       icon:L.divIcon({className:'',html:'<div class="townlab">Evergreen</div>',iconSize:[0,0]})}).addTo(map);
@@ -2103,7 +2102,7 @@ a{color:#31525B}
 
 /* map: an old survey map */
 .mapwrap{border:1px solid #1F1E1B;border-radius:0;box-shadow:6px 6px 0 rgba(31,30,27,.12)}
-.leaflet-tile-pane{filter:grayscale(.75) sepia(.45) contrast(1.02) brightness(1.02)}
+.leaflet-tile-pane{filter:grayscale(.35) sepia(.3) contrast(1.02)}   /* Dec 7: lighter tint, so the roads on the street map stay visible */
 .townlab{font-family:'Oswald',sans-serif !important;font-weight:500 !important;letter-spacing:.2em !important;color:#1F1E1B !important}
 .maplegend{background:rgba(244,239,228,.96);border-radius:0;border:1px solid #1F1E1B}
 .locbtn{border-radius:0;font-family:'Oswald',sans-serif;letter-spacing:.08em}
@@ -3545,7 +3544,7 @@ a{color:#31525B}
 
 /* map: an old survey map */
 .mapwrap{border:1px solid #1F1E1B;border-radius:0;box-shadow:6px 6px 0 rgba(31,30,27,.12)}
-.leaflet-tile-pane{filter:grayscale(.75) sepia(.45) contrast(1.02) brightness(1.02)}
+.leaflet-tile-pane{filter:grayscale(.35) sepia(.3) contrast(1.02)}   /* Dec 7: lighter tint, so the roads on the street map stay visible */
 .townlab{font-family:'Oswald',sans-serif !important;font-weight:500 !important;letter-spacing:.2em !important;color:#1F1E1B !important}
 .maplegend{background:rgba(244,239,228,.96);border-radius:0;border:1px solid #1F1E1B}
 .locbtn{border-radius:0;font-family:'Oswald',sans-serif;letter-spacing:.08em}
@@ -5028,7 +5027,7 @@ a{color:#31525B}
 
 /* map: an old survey map */
 .mapwrap{border:1px solid #1F1E1B;border-radius:0;box-shadow:6px 6px 0 rgba(31,30,27,.12)}
-.leaflet-tile-pane{filter:grayscale(.75) sepia(.45) contrast(1.02) brightness(1.02)}
+.leaflet-tile-pane{filter:grayscale(.35) sepia(.3) contrast(1.02)}   /* Dec 7: lighter tint, so the roads on the street map stay visible */
 .townlab{font-family:'Oswald',sans-serif !important;font-weight:500 !important;letter-spacing:.2em !important;color:#1F1E1B !important}
 .maplegend{background:rgba(244,239,228,.96);border-radius:0;border:1px solid #1F1E1B}
 .locbtn{border-radius:0;font-family:'Oswald',sans-serif;letter-spacing:.08em}
