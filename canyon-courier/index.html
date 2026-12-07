@@ -1602,6 +1602,47 @@ scrim.onclick=closeDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
 
 let CUR=[];
+/* Canyon Courier (Dec 7): the map view's list is drawn in batches - see _theme */
+function __ccChunk(n){
+  var a=window.__ccN||0,b=Math.min(CUR.length,a+n),h='';
+  for(var i=a;i<b;i++){var e=CUR[i];
+    if(i===0||e._k!==CUR[i-1]._k)h+='<div class="dayhead"><span class="dlab">'+window.__ccDay(e)+'</span></div>';
+    h+=cardHTML(e,i);}
+  window.__ccN=b;
+  if(b<CUR.length)h+='<div class="cc-moremk">Loading more events&hellip;</div>';
+  return h;
+}
+function __ccBind(c){
+  if(c.__ccb)return;c.__ccb=1;var i=+c.dataset.i;
+  c.addEventListener('click',function(){focus(i,false);openDrawer(CUR[i]);});
+  c.addEventListener('mouseenter',function(){var m=byIdx[i];if(m&&m._icon)m._icon.firstChild.classList.add('big');});
+  c.addEventListener('mouseleave',function(){var m=byIdx[i];
+    if(m&&m._icon&&!c.classList.contains('active'))m._icon.firstChild.classList.remove('big');});
+}
+function __ccMore(){
+  var R=document.getElementById('results');if(!R||!window.__ccDay||(window.__ccN||0)>=CUR.length)return false;
+  var mk=R.querySelector('.cc-moremk');if(mk)mk.remove();
+  var start=window.__ccN||0;   /* render() already bound the cards before this */
+  R.insertAdjacentHTML('beforeend',__ccChunk(150));
+  R.querySelectorAll('.card').forEach(function(c){if(+c.dataset.i>=start)__ccBind(c);});
+  return true;
+}
+(function(){
+  /* add more when the end of the list comes near: the list scrolls inside the view on desktop, and the
+     whole page scrolls on narrow screens, so watch both */
+  function near(){var R=document.getElementById('results');if(!R)return;
+    var mk=R.querySelector('.cc-moremk');if(!mk)return;
+    var r=mk.getBoundingClientRect(),vh=window.innerHeight;
+    try{if(window.frameElement){var fr=window.frameElement.getBoundingClientRect();vh=Math.min(vh,parent.innerHeight-fr.top);}}catch(e){}
+    var Rr=R.getBoundingClientRect();
+    if(r.top<Math.min(vh,Rr.bottom)+1500)__ccMore();}
+  document.addEventListener('scroll',near,true);
+  try{parent.addEventListener('scroll',near,{passive:true});}catch(e){}
+  setInterval(near,700);
+  /* a pin clicked for an event further down the list: draw up to it first */
+  var f0=window.focus;
+  window.focus=function(i,fromMap){if(fromMap){var g=0;while((window.__ccN||0)<=i&&g++<100&&__ccMore());}return f0.apply(this,arguments);};
+})();
 function render(){
   renderChips();
   CUR=filtered();
@@ -1610,7 +1651,7 @@ function render(){
     +'<span>in the foothills'+(S.cats.size?' \u00b7 '+((window.__ccCatsLabel?window.__ccCatsLabel():(S.cats.size>5?S.cats.size+' event types':[...S.cats].join(', ')))):'')
     +(S.q?' \u00b7 matching &ldquo;'+esc(S.q)+'&rdquo;':'')+'</span>';
   const R=document.getElementById('results');
-  const dayLab=e=>{const t=d0(e._d),n=d0(TODAY),df=Math.round((t-n)/86400000);return df===0?'Today':df===1?'Tomorrow':DOW[t.getDay()]+', '+MON[t.getMonth()]+' '+t.getDate();};R.innerHTML = CUR.length ? CUR.map((e,i)=>((i===0||e._k!==CUR[i-1]._k)?'<div class="dayhead"><span class="dlab">'+dayLab(e)+'</span></div>':'')+cardHTML(e,i)).join('')
+  const dayLab=e=>{const t=d0(e._d),n=d0(TODAY),df=Math.round((t-n)/86400000);return df===0?'Today':df===1?'Tomorrow':DOW[t.getDay()]+', '+MON[t.getMonth()]+' '+t.getDate();};window.__ccDay=dayLab;window.__ccN=0;R.scrollTop=0;R.innerHTML = CUR.length ? __ccChunk(100)
     : '<div class="empty"><h3>Nothing matches yet</h3><p>Try a wider date range, or clear a filter.</p></div>';
   R.querySelectorAll('.card').forEach(c=>{
     const i=+c.dataset.i;
@@ -2199,6 +2240,7 @@ a{color:#31525B}
 .card-top .tag{grid-column:2;justify-self:end;margin:0 !important;padding-top:4px;white-space:nowrap}
 .card-top:has(.chev){grid-template-columns:minmax(0,1fr) auto auto}
 .card-top .chev{grid-column:3;grid-row:1;align-self:center;margin:0}
+.cc-moremk{padding:16px;text-align:center;font:500 12px/1 'Oswald','Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6E6A63}
 .cc-notyet{margin:4px 0 16px;padding:16px 18px;border:3px double #F4EFE4;outline:2px solid #A8402B;background:#A8402B;color:#F4EFE4;text-align:center;font:600 26px/1.15 'Oswald','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .card-top .cc-tags{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .card-top .cc-tags.cc-one{flex-direction:row;align-items:flex-start;column-gap:16px}
@@ -2355,13 +2397,47 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* map (v16): frame the busiest area - the 70% of pins nearest the middle - instead of
    every outlying venue, so the map opens closer in. Outliers are still there to pan to. */
 (function(){try{if(typeof L==='undefined'||!L.Map||typeof markers==='undefined')return;
+  /* Pins (Dec 7): one pin per venue instead of one per event. "All upcoming" used to stack 4,400
+     pins on ~110 venues and took ~6 s to draw on a laptop. The pin shows the venue's soonest event;
+     every event at the venue points to it, so list hover/click still highlight it. */
+  if(typeof drawPins==='function'){
+    window.drawPins=function(list){
+      if(!MAPOK)return;
+      markers.forEach(function(m){map.removeLayer(m);});markers=[];byIdx={};
+      var at={};
+      list.forEach(function(e,i){
+        if(e.lat==null||e.lng==null)return;
+        var k=e.lat.toFixed(5)+','+e.lng.toFixed(5),m=at[k];
+        if(m){m.__n++;byIdx[i]=m;return;}
+        m=L.marker([e.lat,e.lng],{icon:L.divIcon({className:'',
+          html:'<div class="pin" style="background:'+(CAT_COLORS[e.cat]||'#31525B')+'">'+icon(e.cat,14)+'</div>',
+          iconSize:[27,27],iconAnchor:[13.5,13.5],popupAnchor:[0,-15]})}).addTo(map);
+        m.__n=1;m.__e=e;m.__i=i;
+        m.bindPopup(function(){var x=m.__e,more=m.__n-1;
+          return '<b>'+esc(x.name)+'</b><span class="pm">'+fmtWhen(x)+'<br>'+esc(x.venue||'')+'</span>'
+            +(more?'<span class="pm"><em>+ '+more+' more event'+(more===1?'':'s')+' here</em></span>':'')
+            +'<a class="dirlink" href="'+esc(dirUrl(x))+'" target="_blank" rel="noopener">Driving directions &rarr;</a>';});
+        m.on('click',function(){focus(m.__i,true);});
+        at[k]=m;markers.push(m);byIdx[i]=m;
+      });
+      if(markers.length){
+        map.fitBounds(L.featureGroup(markers).getBounds().pad(0.18),{maxZoom:12,animate:false});
+        if(map.getSize().x>600)map.setZoom(Math.min(map.getZoom()+1,13),{animate:false});
+      }
+    };
+    try{if(typeof CUR!=='undefined'&&CUR)drawPins(CUR);}catch(e){}   /* swap the first load's per-event pins too */
+  }
   var fb=L.Map.prototype.fitBounds;
   L.Map.prototype.fitBounds=function(b,o){try{
     if(o&&o.maxZoom===12&&markers.length>=4){
-      var pts=markers.map(function(m){return m.getLatLng();}),num=function(a,c){return a-c;},la=pts.map(function(p){return p.lat;}).sort(num),ln=pts.map(function(p){return p.lng;}).sort(num);
+      /* one pin per venue, weighted by its events; each distance is worked out once (Dec 7: sorting
+         with distanceTo inside the comparison took ~3 s for "All upcoming" on a laptop) */
+      var num=function(a,c){return a-c;},V=markers.map(function(m){return {p:m.getLatLng(),n:m.__n||1};}),la=[],ln=[],tot=0;
+      V.forEach(function(v){tot+=v.n;for(var k=0;k<v.n;k++){la.push(v.p.lat);ln.push(v.p.lng);}});la.sort(num);ln.sort(num);
       var mid=L.latLng(la[la.length>>1],ln[ln.length>>1]);
-      pts.sort(function(a,c){return a.distanceTo(mid)-c.distanceTo(mid);});
-      var core=pts.slice(0,Math.max(3,Math.ceil(pts.length*0.7)));
+      V.forEach(function(v){v.d=v.p.distanceTo(mid);});V.sort(function(a,c){return a.d-c.d;});
+      var want=Math.max(3,Math.ceil(tot*0.7)),core=[],got=0;
+      for(var j=0;j<V.length&&(got<want||core.length<3);j++){core.push(V[j].p);got+=V[j].n;}
       this.options.zoomSnap=0.25;   /* finer steps, so the fit can sit closer */
       return fb.call(this,L.latLngBounds(core).pad(0.05),{maxZoom:13,animate:false});
     }}catch(e){}
@@ -3641,6 +3717,7 @@ a{color:#31525B}
 .card-top .tag{grid-column:2;justify-self:end;margin:0 !important;padding-top:4px;white-space:nowrap}
 .card-top:has(.chev){grid-template-columns:minmax(0,1fr) auto auto}
 .card-top .chev{grid-column:3;grid-row:1;align-self:center;margin:0}
+.cc-moremk{padding:16px;text-align:center;font:500 12px/1 'Oswald','Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6E6A63}
 .cc-notyet{margin:4px 0 16px;padding:16px 18px;border:3px double #F4EFE4;outline:2px solid #A8402B;background:#A8402B;color:#F4EFE4;text-align:center;font:600 26px/1.15 'Oswald','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .card-top .cc-tags{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .card-top .cc-tags.cc-one{flex-direction:row;align-items:flex-start;column-gap:16px}
@@ -3797,13 +3874,47 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* map (v16): frame the busiest area - the 70% of pins nearest the middle - instead of
    every outlying venue, so the map opens closer in. Outliers are still there to pan to. */
 (function(){try{if(typeof L==='undefined'||!L.Map||typeof markers==='undefined')return;
+  /* Pins (Dec 7): one pin per venue instead of one per event. "All upcoming" used to stack 4,400
+     pins on ~110 venues and took ~6 s to draw on a laptop. The pin shows the venue's soonest event;
+     every event at the venue points to it, so list hover/click still highlight it. */
+  if(typeof drawPins==='function'){
+    window.drawPins=function(list){
+      if(!MAPOK)return;
+      markers.forEach(function(m){map.removeLayer(m);});markers=[];byIdx={};
+      var at={};
+      list.forEach(function(e,i){
+        if(e.lat==null||e.lng==null)return;
+        var k=e.lat.toFixed(5)+','+e.lng.toFixed(5),m=at[k];
+        if(m){m.__n++;byIdx[i]=m;return;}
+        m=L.marker([e.lat,e.lng],{icon:L.divIcon({className:'',
+          html:'<div class="pin" style="background:'+(CAT_COLORS[e.cat]||'#31525B')+'">'+icon(e.cat,14)+'</div>',
+          iconSize:[27,27],iconAnchor:[13.5,13.5],popupAnchor:[0,-15]})}).addTo(map);
+        m.__n=1;m.__e=e;m.__i=i;
+        m.bindPopup(function(){var x=m.__e,more=m.__n-1;
+          return '<b>'+esc(x.name)+'</b><span class="pm">'+fmtWhen(x)+'<br>'+esc(x.venue||'')+'</span>'
+            +(more?'<span class="pm"><em>+ '+more+' more event'+(more===1?'':'s')+' here</em></span>':'')
+            +'<a class="dirlink" href="'+esc(dirUrl(x))+'" target="_blank" rel="noopener">Driving directions &rarr;</a>';});
+        m.on('click',function(){focus(m.__i,true);});
+        at[k]=m;markers.push(m);byIdx[i]=m;
+      });
+      if(markers.length){
+        map.fitBounds(L.featureGroup(markers).getBounds().pad(0.18),{maxZoom:12,animate:false});
+        if(map.getSize().x>600)map.setZoom(Math.min(map.getZoom()+1,13),{animate:false});
+      }
+    };
+    try{if(typeof CUR!=='undefined'&&CUR)drawPins(CUR);}catch(e){}   /* swap the first load's per-event pins too */
+  }
   var fb=L.Map.prototype.fitBounds;
   L.Map.prototype.fitBounds=function(b,o){try{
     if(o&&o.maxZoom===12&&markers.length>=4){
-      var pts=markers.map(function(m){return m.getLatLng();}),num=function(a,c){return a-c;},la=pts.map(function(p){return p.lat;}).sort(num),ln=pts.map(function(p){return p.lng;}).sort(num);
+      /* one pin per venue, weighted by its events; each distance is worked out once (Dec 7: sorting
+         with distanceTo inside the comparison took ~3 s for "All upcoming" on a laptop) */
+      var num=function(a,c){return a-c;},V=markers.map(function(m){return {p:m.getLatLng(),n:m.__n||1};}),la=[],ln=[],tot=0;
+      V.forEach(function(v){tot+=v.n;for(var k=0;k<v.n;k++){la.push(v.p.lat);ln.push(v.p.lng);}});la.sort(num);ln.sort(num);
       var mid=L.latLng(la[la.length>>1],ln[ln.length>>1]);
-      pts.sort(function(a,c){return a.distanceTo(mid)-c.distanceTo(mid);});
-      var core=pts.slice(0,Math.max(3,Math.ceil(pts.length*0.7)));
+      V.forEach(function(v){v.d=v.p.distanceTo(mid);});V.sort(function(a,c){return a.d-c.d;});
+      var want=Math.max(3,Math.ceil(tot*0.7)),core=[],got=0;
+      for(var j=0;j<V.length&&(got<want||core.length<3);j++){core.push(V[j].p);got+=V[j].n;}
       this.options.zoomSnap=0.25;   /* finer steps, so the fit can sit closer */
       return fb.call(this,L.latLngBounds(core).pad(0.05),{maxZoom:13,animate:false});
     }}catch(e){}
@@ -5124,6 +5235,7 @@ a{color:#31525B}
 .card-top .tag{grid-column:2;justify-self:end;margin:0 !important;padding-top:4px;white-space:nowrap}
 .card-top:has(.chev){grid-template-columns:minmax(0,1fr) auto auto}
 .card-top .chev{grid-column:3;grid-row:1;align-self:center;margin:0}
+.cc-moremk{padding:16px;text-align:center;font:500 12px/1 'Oswald','Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6E6A63}
 .cc-notyet{margin:4px 0 16px;padding:16px 18px;border:3px double #F4EFE4;outline:2px solid #A8402B;background:#A8402B;color:#F4EFE4;text-align:center;font:600 26px/1.15 'Oswald','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .card-top .cc-tags{grid-column:2;grid-row:1;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .card-top .cc-tags.cc-one{flex-direction:row;align-items:flex-start;column-gap:16px}
@@ -5280,13 +5392,47 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* map (v16): frame the busiest area - the 70% of pins nearest the middle - instead of
    every outlying venue, so the map opens closer in. Outliers are still there to pan to. */
 (function(){try{if(typeof L==='undefined'||!L.Map||typeof markers==='undefined')return;
+  /* Pins (Dec 7): one pin per venue instead of one per event. "All upcoming" used to stack 4,400
+     pins on ~110 venues and took ~6 s to draw on a laptop. The pin shows the venue's soonest event;
+     every event at the venue points to it, so list hover/click still highlight it. */
+  if(typeof drawPins==='function'){
+    window.drawPins=function(list){
+      if(!MAPOK)return;
+      markers.forEach(function(m){map.removeLayer(m);});markers=[];byIdx={};
+      var at={};
+      list.forEach(function(e,i){
+        if(e.lat==null||e.lng==null)return;
+        var k=e.lat.toFixed(5)+','+e.lng.toFixed(5),m=at[k];
+        if(m){m.__n++;byIdx[i]=m;return;}
+        m=L.marker([e.lat,e.lng],{icon:L.divIcon({className:'',
+          html:'<div class="pin" style="background:'+(CAT_COLORS[e.cat]||'#31525B')+'">'+icon(e.cat,14)+'</div>',
+          iconSize:[27,27],iconAnchor:[13.5,13.5],popupAnchor:[0,-15]})}).addTo(map);
+        m.__n=1;m.__e=e;m.__i=i;
+        m.bindPopup(function(){var x=m.__e,more=m.__n-1;
+          return '<b>'+esc(x.name)+'</b><span class="pm">'+fmtWhen(x)+'<br>'+esc(x.venue||'')+'</span>'
+            +(more?'<span class="pm"><em>+ '+more+' more event'+(more===1?'':'s')+' here</em></span>':'')
+            +'<a class="dirlink" href="'+esc(dirUrl(x))+'" target="_blank" rel="noopener">Driving directions &rarr;</a>';});
+        m.on('click',function(){focus(m.__i,true);});
+        at[k]=m;markers.push(m);byIdx[i]=m;
+      });
+      if(markers.length){
+        map.fitBounds(L.featureGroup(markers).getBounds().pad(0.18),{maxZoom:12,animate:false});
+        if(map.getSize().x>600)map.setZoom(Math.min(map.getZoom()+1,13),{animate:false});
+      }
+    };
+    try{if(typeof CUR!=='undefined'&&CUR)drawPins(CUR);}catch(e){}   /* swap the first load's per-event pins too */
+  }
   var fb=L.Map.prototype.fitBounds;
   L.Map.prototype.fitBounds=function(b,o){try{
     if(o&&o.maxZoom===12&&markers.length>=4){
-      var pts=markers.map(function(m){return m.getLatLng();}),num=function(a,c){return a-c;},la=pts.map(function(p){return p.lat;}).sort(num),ln=pts.map(function(p){return p.lng;}).sort(num);
+      /* one pin per venue, weighted by its events; each distance is worked out once (Dec 7: sorting
+         with distanceTo inside the comparison took ~3 s for "All upcoming" on a laptop) */
+      var num=function(a,c){return a-c;},V=markers.map(function(m){return {p:m.getLatLng(),n:m.__n||1};}),la=[],ln=[],tot=0;
+      V.forEach(function(v){tot+=v.n;for(var k=0;k<v.n;k++){la.push(v.p.lat);ln.push(v.p.lng);}});la.sort(num);ln.sort(num);
       var mid=L.latLng(la[la.length>>1],ln[ln.length>>1]);
-      pts.sort(function(a,c){return a.distanceTo(mid)-c.distanceTo(mid);});
-      var core=pts.slice(0,Math.max(3,Math.ceil(pts.length*0.7)));
+      V.forEach(function(v){v.d=v.p.distanceTo(mid);});V.sort(function(a,c){return a.d-c.d;});
+      var want=Math.max(3,Math.ceil(tot*0.7)),core=[],got=0;
+      for(var j=0;j<V.length&&(got<want||core.length<3);j++){core.push(V[j].p);got+=V[j].n;}
       this.options.zoomSnap=0.25;   /* finer steps, so the fit can sit closer */
       return fb.call(this,L.latLngBounds(core).pad(0.05),{maxZoom:13,animate:false});
     }}catch(e){}
