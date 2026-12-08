@@ -3,19 +3,20 @@ VERSION:2.0
 PRODID:-//LocalBeat//Hummingbird Club events//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Char-Broiled Oyster Party with Exit 119
+X-WR-CALNAME:New Year's Day Brunch: Exit 119
 X-WR-TIMEZONE:America/Denver
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:2027-01-01-11-00-407fd6@hummingbird.localbeat
-DTSTAMP:20261208T062605Z
+DTSTAMP:20261208T194539Z
 DTSTART:20270101T180000Z
 DTEND:20270101T210000Z
-SUMMARY:Char-Broiled Oyster Party with Exit 119
-DESCRIPTION:Exit 119 brings its five-piece americana sound with a New Orlea
- ns twist to our Char-Broiled Oyster Party at brunch.\n\nReserve a table: h
- ttps://evergreenhummingbird.com/reservations
+SUMMARY:New Year's Day Brunch: Exit 119
+DESCRIPTION:Exit 119\, a five-piece americana band with a New Orleans twist
+ \, plays New Year's Day brunch at the Hummingbird. Come ring in the new ye
+ ar with us.\n\nReserve a table: https://evergreenhummingbird.com/reservati
+ ons
 LOCATION:Hummingbird Club\, 1338 County Rd 65\, Evergreen\, CO 80439
 URL:https://localbeatandy.github.io/ecd-events-widget/hummingbird/
 END:VEVENT
