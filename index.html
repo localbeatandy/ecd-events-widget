@@ -1866,11 +1866,27 @@ setTimeout(sortGroups,0);
 .card-top{flex-wrap:wrap;row-gap:6px}
 .card-top h3{flex:1 1 300px !important;min-width:0}
 .card-top .tag{max-width:100%}
+.card-top .tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center;margin-left:auto;flex:0 1 auto;max-width:100%}
+.card-top .tagrow.below{justify-content:flex-start;margin-left:0;flex-basis:100%}
 </style>
 <script>(function(){
 /* card/drawer tags show the category only ("Holidays"), not "Holidays - Christmas"; the subtype is already
    in the grey topic chips at the bottom of the card */
 window.__cl=function(c){ c=String(c); var i=c.indexOf(' - '); return i>0?c.slice(0,i):c; };
+/* keep a card's tags together: beside the title when they fit, otherwise all on one line under it */
+function group(){
+  [].forEach.call(document.querySelectorAll('.card-top'),function(top){
+    var row=top.querySelector('.tagrow');
+    if(!row){ var tags=[].slice.call(top.children).filter(function(x){return x.classList&&x.classList.contains('tag');});
+      if(!tags.length) return; row=document.createElement('span'); row.className='tagrow';
+      top.insertBefore(row,tags[0]); tags.forEach(function(t){ row.appendChild(t); }); }
+    row.classList.remove('below'); var h=top.querySelector('h3');
+    if(h && row.offsetTop>h.offsetTop+4) row.classList.add('below');
+  });
+}
+window.__ecdGroupTags=group;
+var br0=render; render=function(){ var r=br0.apply(this,arguments); try{ group(); }catch(x){} return r; };
+addEventListener('resize',function(){ try{ group(); }catch(x){} });
 try{ render(); }catch(x){}
 })();</script>
 <style>
@@ -2956,11 +2972,27 @@ setTimeout(sortGroups,0);
 .card-top{flex-wrap:wrap;row-gap:6px}
 .card-top h3{flex:1 1 300px !important;min-width:0}
 .card-top .tag{max-width:100%}
+.card-top .tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center;margin-left:auto;flex:0 1 auto;max-width:100%}
+.card-top .tagrow.below{justify-content:flex-start;margin-left:0;flex-basis:100%}
 </style>
 <script>(function(){
 /* card/drawer tags show the category only ("Holidays"), not "Holidays - Christmas"; the subtype is already
    in the grey topic chips at the bottom of the card */
 window.__cl=function(c){ c=String(c); var i=c.indexOf(' - '); return i>0?c.slice(0,i):c; };
+/* keep a card's tags together: beside the title when they fit, otherwise all on one line under it */
+function group(){
+  [].forEach.call(document.querySelectorAll('.card-top'),function(top){
+    var row=top.querySelector('.tagrow');
+    if(!row){ var tags=[].slice.call(top.children).filter(function(x){return x.classList&&x.classList.contains('tag');});
+      if(!tags.length) return; row=document.createElement('span'); row.className='tagrow';
+      top.insertBefore(row,tags[0]); tags.forEach(function(t){ row.appendChild(t); }); }
+    row.classList.remove('below'); var h=top.querySelector('h3');
+    if(h && row.offsetTop>h.offsetTop+4) row.classList.add('below');
+  });
+}
+window.__ecdGroupTags=group;
+var br0=render; render=function(){ var r=br0.apply(this,arguments); try{ group(); }catch(x){} return r; };
+addEventListener('resize',function(){ try{ group(); }catch(x){} });
 try{ render(); }catch(x){}
 })();</script>
 <style>
@@ -4087,11 +4119,27 @@ setTimeout(sortGroups,0);
 .card-top{flex-wrap:wrap;row-gap:6px}
 .card-top h3{flex:1 1 300px !important;min-width:0}
 .card-top .tag{max-width:100%}
+.card-top .tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center;margin-left:auto;flex:0 1 auto;max-width:100%}
+.card-top .tagrow.below{justify-content:flex-start;margin-left:0;flex-basis:100%}
 </style>
 <script>(function(){
 /* card/drawer tags show the category only ("Holidays"), not "Holidays - Christmas"; the subtype is already
    in the grey topic chips at the bottom of the card */
 window.__cl=function(c){ c=String(c); var i=c.indexOf(' - '); return i>0?c.slice(0,i):c; };
+/* keep a card's tags together: beside the title when they fit, otherwise all on one line under it */
+function group(){
+  [].forEach.call(document.querySelectorAll('.card-top'),function(top){
+    var row=top.querySelector('.tagrow');
+    if(!row){ var tags=[].slice.call(top.children).filter(function(x){return x.classList&&x.classList.contains('tag');});
+      if(!tags.length) return; row=document.createElement('span'); row.className='tagrow';
+      top.insertBefore(row,tags[0]); tags.forEach(function(t){ row.appendChild(t); }); }
+    row.classList.remove('below'); var h=top.querySelector('h3');
+    if(h && row.offsetTop>h.offsetTop+4) row.classList.add('below');
+  });
+}
+window.__ecdGroupTags=group;
+var br0=render; render=function(){ var r=br0.apply(this,arguments); try{ group(); }catch(x){} return r; };
+addEventListener('resize',function(){ try{ group(); }catch(x){} });
 try{ render(); }catch(x){}
 })();</script>
 <style>
