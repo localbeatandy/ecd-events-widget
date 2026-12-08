@@ -1908,6 +1908,59 @@ function sortGroups(){
 new MutationObserver(function(){ setTimeout(sortGroups,0); }).observe(box,{childList:true,subtree:true,characterData:true});
 setTimeout(sortGroups,0);
 })();</script>
+<style>
+/* Dec 8 (Andy): card titles were crushed by long category tags. Tags wrap under the title when space is short. */
+.card-top{flex-wrap:wrap;row-gap:6px}
+.card-top h3{flex:1 1 300px !important;min-width:0}
+.card-top .tag{max-width:100%}
+.card-top .tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center;margin-left:auto;flex:0 1 auto;max-width:100%}
+.card-top .tagrow.below{justify-content:flex-start;margin-left:0;flex-basis:100%}
+</style>
+<script>(function(){
+/* card/drawer tags show the category only ("Holidays"), not "Holidays - Christmas"; the subtype is already
+   in the grey topic chips at the bottom of the card */
+window.__cl=function(c){ c=String(c); var i=c.indexOf(' - '); return i>0?c.slice(0,i):c; };
+/* keep a card's tags together: beside the title when they fit, otherwise all on one line under it */
+function group(){
+  [].forEach.call(document.querySelectorAll('.card-top'),function(top){
+    var row=top.querySelector('.tagrow');
+    if(!row){ var tags=[].slice.call(top.children).filter(function(x){return x.classList&&x.classList.contains('tag');});
+      if(!tags.length) return; row=document.createElement('span'); row.className='tagrow';
+      top.insertBefore(row,tags[0]); tags.forEach(function(t){ row.appendChild(t); }); }
+    row.classList.remove('below'); var h=top.querySelector('h3');
+    if(h && row.offsetTop>h.offsetTop+4) row.classList.add('below');
+  });
+}
+window.__ecdGroupTags=group;
+var br0=render; render=function(){ var r=br0.apply(this,arguments); try{ group(); }catch(x){} return r; };
+addEventListener('resize',function(){ try{ group(); }catch(x){} });
+try{ render(); }catch(x){}
+})();</script>
+<style>
+/* Dec 8 (Andy): event names never run past 2 lines on cards */
+.card h3,.fx-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<script>(function(){
+/* long names that are really two sentences ("…Specials!! Friday the 4th is the Holiday Walk…") show only the
+   first sentence on the card; the full name stays in the drawer and the hover tooltip */
+function shortName(n){
+  n=String(n||''); if(n.length<=90) return n;
+  var rest=n.slice(20), m=rest.search(/[!?.]+\s+\S|\s+\|\s+/);
+  if(m<0) return n;
+  var cut=20+m, punct=(n.slice(cut).match(/^[!?.]+/)||[''])[0];
+  var s=n.slice(0,cut+punct.length).trim();
+  return s.length>=18?s:n;
+}
+function tidy(){
+  [].forEach.call(document.querySelectorAll('.card h3, .fx-title'),function(h){
+    if(h.dataset.full) return; var full=h.textContent; h.dataset.full=full; h.title=full;
+    var s=shortName(full); if(s!==full) h.textContent=s;
+  });
+}
+window.__ecdShortName=shortName;
+var br=render; render=function(){ var r=br.apply(this,arguments); try{ tidy(); }catch(x){} return r; };
+try{ tidy(); }catch(x){}
+})();</script>
 </template>
 <template id="evtpl-list">
 <meta charset="utf-8"><script>(function(){function f(){var on=false;try{on=parent!==window&&parent.document.documentElement.classList.contains('fit');}catch(e){}
@@ -3005,6 +3058,59 @@ function sortGroups(){
 }
 new MutationObserver(function(){ setTimeout(sortGroups,0); }).observe(box,{childList:true,subtree:true,characterData:true});
 setTimeout(sortGroups,0);
+})();</script>
+<style>
+/* Dec 8 (Andy): card titles were crushed by long category tags. Tags wrap under the title when space is short. */
+.card-top{flex-wrap:wrap;row-gap:6px}
+.card-top h3{flex:1 1 300px !important;min-width:0}
+.card-top .tag{max-width:100%}
+.card-top .tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center;margin-left:auto;flex:0 1 auto;max-width:100%}
+.card-top .tagrow.below{justify-content:flex-start;margin-left:0;flex-basis:100%}
+</style>
+<script>(function(){
+/* card/drawer tags show the category only ("Holidays"), not "Holidays - Christmas"; the subtype is already
+   in the grey topic chips at the bottom of the card */
+window.__cl=function(c){ c=String(c); var i=c.indexOf(' - '); return i>0?c.slice(0,i):c; };
+/* keep a card's tags together: beside the title when they fit, otherwise all on one line under it */
+function group(){
+  [].forEach.call(document.querySelectorAll('.card-top'),function(top){
+    var row=top.querySelector('.tagrow');
+    if(!row){ var tags=[].slice.call(top.children).filter(function(x){return x.classList&&x.classList.contains('tag');});
+      if(!tags.length) return; row=document.createElement('span'); row.className='tagrow';
+      top.insertBefore(row,tags[0]); tags.forEach(function(t){ row.appendChild(t); }); }
+    row.classList.remove('below'); var h=top.querySelector('h3');
+    if(h && row.offsetTop>h.offsetTop+4) row.classList.add('below');
+  });
+}
+window.__ecdGroupTags=group;
+var br0=render; render=function(){ var r=br0.apply(this,arguments); try{ group(); }catch(x){} return r; };
+addEventListener('resize',function(){ try{ group(); }catch(x){} });
+try{ render(); }catch(x){}
+})();</script>
+<style>
+/* Dec 8 (Andy): event names never run past 2 lines on cards */
+.card h3,.fx-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<script>(function(){
+/* long names that are really two sentences ("…Specials!! Friday the 4th is the Holiday Walk…") show only the
+   first sentence on the card; the full name stays in the drawer and the hover tooltip */
+function shortName(n){
+  n=String(n||''); if(n.length<=90) return n;
+  var rest=n.slice(20), m=rest.search(/[!?.]+\s+\S|\s+\|\s+/);
+  if(m<0) return n;
+  var cut=20+m, punct=(n.slice(cut).match(/^[!?.]+/)||[''])[0];
+  var s=n.slice(0,cut+punct.length).trim();
+  return s.length>=18?s:n;
+}
+function tidy(){
+  [].forEach.call(document.querySelectorAll('.card h3, .fx-title'),function(h){
+    if(h.dataset.full) return; var full=h.textContent; h.dataset.full=full; h.title=full;
+    var s=shortName(full); if(s!==full) h.textContent=s;
+  });
+}
+window.__ecdShortName=shortName;
+var br=render; render=function(){ var r=br.apply(this,arguments); try{ tidy(); }catch(x){} return r; };
+try{ tidy(); }catch(x){}
 })();</script>
 </template>
 <template id="evtpl-cal">
@@ -4143,6 +4249,59 @@ function sortGroups(){
 }
 new MutationObserver(function(){ setTimeout(sortGroups,0); }).observe(box,{childList:true,subtree:true,characterData:true});
 setTimeout(sortGroups,0);
+})();</script>
+<style>
+/* Dec 8 (Andy): card titles were crushed by long category tags. Tags wrap under the title when space is short. */
+.card-top{flex-wrap:wrap;row-gap:6px}
+.card-top h3{flex:1 1 300px !important;min-width:0}
+.card-top .tag{max-width:100%}
+.card-top .tagrow{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:flex-end;align-items:center;margin-left:auto;flex:0 1 auto;max-width:100%}
+.card-top .tagrow.below{justify-content:flex-start;margin-left:0;flex-basis:100%}
+</style>
+<script>(function(){
+/* card/drawer tags show the category only ("Holidays"), not "Holidays - Christmas"; the subtype is already
+   in the grey topic chips at the bottom of the card */
+window.__cl=function(c){ c=String(c); var i=c.indexOf(' - '); return i>0?c.slice(0,i):c; };
+/* keep a card's tags together: beside the title when they fit, otherwise all on one line under it */
+function group(){
+  [].forEach.call(document.querySelectorAll('.card-top'),function(top){
+    var row=top.querySelector('.tagrow');
+    if(!row){ var tags=[].slice.call(top.children).filter(function(x){return x.classList&&x.classList.contains('tag');});
+      if(!tags.length) return; row=document.createElement('span'); row.className='tagrow';
+      top.insertBefore(row,tags[0]); tags.forEach(function(t){ row.appendChild(t); }); }
+    row.classList.remove('below'); var h=top.querySelector('h3');
+    if(h && row.offsetTop>h.offsetTop+4) row.classList.add('below');
+  });
+}
+window.__ecdGroupTags=group;
+var br0=render; render=function(){ var r=br0.apply(this,arguments); try{ group(); }catch(x){} return r; };
+addEventListener('resize',function(){ try{ group(); }catch(x){} });
+try{ render(); }catch(x){}
+})();</script>
+<style>
+/* Dec 8 (Andy): event names never run past 2 lines on cards */
+.card h3,.fx-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<script>(function(){
+/* long names that are really two sentences ("…Specials!! Friday the 4th is the Holiday Walk…") show only the
+   first sentence on the card; the full name stays in the drawer and the hover tooltip */
+function shortName(n){
+  n=String(n||''); if(n.length<=90) return n;
+  var rest=n.slice(20), m=rest.search(/[!?.]+\s+\S|\s+\|\s+/);
+  if(m<0) return n;
+  var cut=20+m, punct=(n.slice(cut).match(/^[!?.]+/)||[''])[0];
+  var s=n.slice(0,cut+punct.length).trim();
+  return s.length>=18?s:n;
+}
+function tidy(){
+  [].forEach.call(document.querySelectorAll('.card h3, .fx-title'),function(h){
+    if(h.dataset.full) return; var full=h.textContent; h.dataset.full=full; h.title=full;
+    var s=shortName(full); if(s!==full) h.textContent=s;
+  });
+}
+window.__ecdShortName=shortName;
+var br=render; render=function(){ var r=br.apply(this,arguments); try{ tidy(); }catch(x){} return r; };
+try{ tidy(); }catch(x){}
 })();</script>
 </template>
 <script>
