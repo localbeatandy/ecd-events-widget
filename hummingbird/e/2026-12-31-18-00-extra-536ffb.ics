@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LocalBeat//Hummingbird Club events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Boogie at the Bird: NYE East Coast Ball Drop
+X-WR-TIMEZONE:America/Denver
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2026-12-31-18-00-extra-536ffb@hummingbird.localbeat
+DTSTAMP:20261209T201340Z
+DTSTART:20270101T010000Z
+DTEND:20270101T050000Z
+SUMMARY:Boogie at the Bird: NYE East Coast Ball Drop
+DESCRIPTION:Ring in the New Year on East Coast time with the Miles Lee Band
+  at the Hummingbird Club\, benefiting the Evergreen Creative District. Enj
+ oy bottomless jambalaya\, red beans & rice and bottomless daiquiris.\n\nTi
+ ckets: https://boogieatthebarn.com/nye-2026
+LOCATION:Hummingbird Club\, 1338 County Rd 65\, Evergreen\, CO 80439
+URL:https://boogieatthebarn.com/nye-2026
+END:VEVENT
+END:VCALENDAR
