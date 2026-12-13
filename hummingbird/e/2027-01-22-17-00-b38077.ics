@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//LocalBeat//Hummingbird Club events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Shabbat Dinner with Live Music
+X-WR-TIMEZONE:America/Denver
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2027-01-22-17-00-b38077@hummingbird.localbeat
+DTSTAMP:20261213T230236Z
+DTSTART:20270123T000000Z
+DTEND:20270123T030000Z
+SUMMARY:Shabbat Dinner with Live Music
+DESCRIPTION:Live music accompanies our Friday Shabbat dinner at the Humming
+ bird Club\, from 5 to 8 PM.\n\nReserve a table: https://evergreenhummingbi
+ rd.com/reservations
+LOCATION:Hummingbird Club\, 1338 County Rd 65\, Evergreen\, CO 80439
+URL:https://localbeatandy.github.io/ecd-events-widget/hummingbird/
+END:VEVENT
+END:VCALENDAR
