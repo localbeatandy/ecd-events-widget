@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hummingbird Club Live Music & Events</title>
+<meta name="description" content="Live music at the Hummingbird Club in Evergreen, Colorado: weekend brunch sets, weeknight dinner music and special events.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root {
+  --bg: #0d0d0d; --panel: #1a1a1a; --line: #2b2b2b; --line-2: #333; --line-3: #4d4d4d;
+  --ink: #fff; --ink-2: #d6d6d6; --ink-3: #bdbdbd;
+  --pink: #c228b2; --pink-hi: #e879d9; --pink-soft: #f4b3ec;
+  --brunch: #f5c46b; --dinner: #9cc2ff; --special: #e879d9;
+  --display: 'Lobster Two', 'Segoe UI', Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+a { color: var(--pink-hi); } a:hover { color: var(--pink-soft); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--pink-hi); outline-offset: 2px; }
+.wrap { max-width: 1152px; margin: 0 auto; padding: 16px 24px 48px; }
+
+/* heading */
+.top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 20px; }
+.topright { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.addr { margin: 2px 0 0; font-size: 15px; color: var(--ink-3); }
+.addr a { color: var(--ink-3); text-decoration-color: var(--line-3); }
+.addr a:hover { color: var(--pink-soft); }
+h1 { margin: 0; font: 700 clamp(30px, 5vw, 44px)/1.1 var(--display); }
+.sub { margin: 6px 0 0; font-size: 15px; color: var(--ink-3); }
+.views { display: flex; padding: 4px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; }
+.views button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0;
+  border-radius: 9px; background: transparent; color: var(--ink-2); font-weight: 600; cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--line-3); color: var(--ink); }
+
+/* filters */
+.filters { margin-top: 18px; padding: 12px 18px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; display: grid; gap: 8px; }
+.frow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.flabel { width: 96px; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.chip { min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: transparent; color: var(--ink-2); border: 1px solid var(--line-3); }
+.chip[aria-pressed="true"] { background: var(--pink); color: #fff; border-color: var(--pink); }
+.from { display: flex; align-items: center; gap: 8px; margin-left: 4px; color: var(--ink-2); font-size: 14px; }
+.from input { min-height: 36px; padding: 0 12px; background: var(--bg); border: 1px solid var(--line-3);
+  border-radius: 10px; color-scheme: dark; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.chip .n { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,.1); }
+.chip[aria-pressed="true"] .n { background: rgba(255,255,255,.25); }
+.chip.zero { opacity: .5; }
+.mhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
+.mhead h2 { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.calnav { display: flex; align-items: center; gap: 12px; }
+
+/* menus (add to calendar / subscribe) */
+details.menu { position: relative; }
+details.menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-3); color: var(--ink);
+  font-size: 14px; font-weight: 600; white-space: nowrap; user-select: none; }
+details.menu > summary::-webkit-details-marker { display: none; }
+details.menu > summary:hover, details.menu[open] > summary { border-color: var(--pink-hi); }
+.menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 230px; padding: 6px;
+  background: #222; border: 1px solid var(--line-3); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.55); }
+.menu-list a, .menu-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 7px; background: none; color: var(--ink); text-decoration: none; font-size: 15px; cursor: pointer; text-align: left; }
+.menu-list a:hover, .menu-list button:hover { background: #333; color: var(--ink); }
+.menu-note { padding: 8px 12px 6px; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+
+/* list */
+.month { margin-top: 20px; }
+.month h2 { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); font: 700 26px/1.2 var(--display); }
+.cards { display: flex; flex-direction: column; gap: 8px; }
+.card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 16px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; }
+.card.today { border-color: var(--pink); }
+.datebox { flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; background: var(--bg);
+  border: 1px solid var(--line-2); border-radius: 10px; line-height: 1; }
+.datebox .m { color: var(--pink-hi); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
+.datebox .d { font: 700 26px/1 var(--display); margin: 2px 0 1px; }
+.datebox .w { color: var(--ink-3); font-size: 11px; font-weight: 600; }
+.body { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tonight { padding: 3px 9px; background: var(--pink); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.card h3 { margin: 0; font: 700 21px/1.15 var(--display); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--ink-2); }
+.meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.tag { padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.t-brunch { color: var(--brunch); } .t-dinner { color: var(--dinner); } .t-special { color: var(--special); }
+.weekly { color: var(--ink-3); }
+.desc { margin: 0; color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+.actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; background: var(--pink); color: #fff;
+  border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: #a3208f; color: #fff; }
+.empty { margin-top: 24px; padding: 48px 24px; text-align: center; background: var(--panel); border-radius: 10px; }
+.empty p:first-child { margin: 0; font: 28px/1.2 var(--display); }
+.empty p:last-child { margin: 8px 0 0; color: var(--ink-3); }
+
+/* calendar */
+.cal { margin-top: 16px; }
+.calhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.calhead h2 { margin: 0; min-width: 9ch; text-align: center; font: 700 26px/1.2 var(--display); }
+.navbtn { min-width: 44px; min-height: 44px; border: 1px solid var(--line-3); border-radius: 10px; background: none; cursor: pointer; font-size: 20px; }
+.navbtn:disabled { opacity: .3; cursor: default; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dow { text-align: center; color: var(--ink-3); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding-bottom: 4px; }
+.day { min-height: 96px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: default; }
+.day.out { background: transparent; border-color: transparent; }
+.day.past { opacity: .4; }
+.day.has { cursor: pointer; }
+.day.has:hover, .day.sel { border-color: var(--pink-hi); }
+.day.today .num { background: var(--pink); color: #fff; }
+.num { align-self: flex-start; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2); }
+.pill { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 12px; line-height: 1.25;
+  padding: 2px 6px; border-radius: 5px; border-left: 3px solid currentColor; background: rgba(255,255,255,.04); }
+.pill span { color: var(--ink); }
+.dots { display: none; gap: 4px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.dayevents { margin-top: 20px; }
+.closed { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; }
+
+.foot { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
+  justify-content: space-between; gap: 10px; color: var(--ink-3); font-size: 13px; }
+.foot a { color: var(--ink-3); }
+
+@media (max-width: 640px) {
+  .wrap { padding: 20px 16px 36px; }
+  .filters { padding: 12px; }
+  .chip, .btn, details.menu > summary, .views button { min-height: 44px; }
+  .flabel { width: 100%; }
+  .card { padding: 12px; gap: 10px 12px; }
+  .datebox { flex-basis: 54px; }
+  .actions { width: 100%; }
+  .body { flex-basis: 200px; }
+  .actions > * { flex: 1 1 0; }
+  .actions .btn, .actions details.menu > summary { width: 100%; justify-content: center; padding: 0 10px; }
+  .menu-list { right: 0; left: auto; max-width: calc(100vw - 32px); }
+  .topright { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  #subscribe .menu-list { right: 0; }
+  .day { min-height: 54px; padding: 4px; align-items: center; }
+  .pill { display: none; }
+  .dots { display: flex; }
+  .num { font-size: 12px; }
+}
+
+/* site navigation: mirrors evergreenhummingbird.com */
+.site { position: sticky; top: 0; z-index: 40; background: var(--bg); }
+.site-in { max-width: 1312px; margin: 0 auto; padding: 16px 24px 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.site-logo { display: flex; flex-shrink: 0; }
+.site-right { display: flex; align-items: center; gap: 8px; }
+.site-logo img { display: block; width: 182px; height: 80px; object-fit: contain; }
+.site-nav { display: flex; align-items: center; gap: 4px; }
+.site-nav a, .site-nav summary { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 10px;
+  color: #d6d6d6; font-size: 16px; font-weight: 500; line-height: 24px; text-decoration: none; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav a:hover, .site-nav summary:hover { color: #fff; background: #262626; }
+.site-nav a[aria-current="page"] { color: #fff; background: #4d4d4d; }
+.site-nav .signin { color: #fff; box-shadow: inset 0 0 0 1px #4d4d4d; margin-left: 4px; }
+.site-nav .order, .site-nav .order:hover { color: #fff; background: var(--pink); margin-left: 6px; }
+.site-nav .order:hover { background: #a3208f; }
+.navmore { position: relative; }
+.navmore .menu-list { min-width: 200px; }
+.navmore .menu-list a { color: var(--ink); padding: 0 12px; }
+.site-burger { display: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+.site-mobile { display: none; }
+@media (max-width: 1023px) {
+  .site-in { padding: 12px 16px; }
+  .site-logo img { width: 128px; height: 56px; }
+  .site-nav > :not(.order) { display: none; }
+  .site-burger { display: inline-flex; align-items: center; justify-content: center; }
+  .site-mobile:not([hidden]) { display: block; border-top: 1px solid var(--line); padding: 8px 16px 16px; }
+  .site-mobile a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 500; }
+  .site-mobile a[aria-current="page"] { background: #4d4d4d; }
+  .site-right { display: flex; align-items: center; gap: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) { .card, .day { transition: border-color .15s; } }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="site-in">
+    <a class="site-logo" href="https://evergreenhummingbird.com/" aria-label="Hummingbird Club home"><img src="https://evergreenhummingbird.com/pluto-images/634224b3-b875-437e-b438-6394e72aa947.jpg" alt="The Hummingbird Club: A Taste of New Orleans" width="182" height="80"></a>
+    <div class="site-right">
+    <nav class="site-nav" aria-label="Main">
+      <a href="https://evergreenhummingbird.com/page/pdf-menus">Dine-In Menu</a>
+      <a href="https://evergreenhummingbird.com/menu">Pickup Menu</a>
+      <a href="./" aria-current="page">Events</a>
+      <a href="https://evergreenhummingbird.com/reservations">Reservations</a>
+      <a href="https://evergreenhummingbird.com/story">Our Story</a>
+      <details class="navmore"><summary>More <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="menu-list">
+          <a href="https://evergreenhummingbird.com/gift-cards">Gift Cards</a>
+          <a href="https://evergreenhummingbird.com/page/blog">Blog</a>
+          <a href="https://evergreenhummingbird.com/careers">We're Hiring</a>
+          <a href="https://evergreenhummingbird.com/page/hours-location">Hours &amp; Location</a>
+          <a href="https://evergreenhummingbird.com/contact">Contact</a>
+        </div>
+      </details>
+      <a class="signin" href="https://evergreenhummingbird.com/login">Sign in</a>
+      <a class="order" href="https://evergreenhummingbird.com/menu">Order online <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    </nav>
+    <button type="button" class="site-burger" id="burger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteMobile">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    </div>
+  </div>
+  <nav class="site-mobile" id="siteMobile" aria-label="Main" hidden>
+    <a href="https://evergreenhummingbird.com/page/pdf-menus">Dine-In Menu</a>
+    <a href="https://evergreenhummingbird.com/menu">Pickup Menu</a>
+    <a href="./" aria-current="page">Events</a>
+    <a href="https://evergreenhummingbird.com/reservations">Reservations</a>
+    <a href="https://evergreenhummingbird.com/story">Our Story</a>
+    <a href="https://evergreenhummingbird.com/gift-cards">Gift Cards</a>
+    <a href="https://evergreenhummingbird.com/page/blog">Blog</a>
+    <a href="https://evergreenhummingbird.com/careers">We're Hiring</a>
+    <a href="https://evergreenhummingbird.com/page/hours-location">Hours &amp; Location</a>
+    <a href="https://evergreenhummingbird.com/contact">Contact</a>
+    <a href="https://evergreenhummingbird.com/login">Sign in</a>
+  </nav>
+</header>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Hummingbird Club Live Music &amp; Events</h1>
+      <p class="sub">Brunch sets Sat–Sun 11–2 · Dinner music Wed–Sat 5–8 · <span data-closed-line>Closed Mondays and Tuesdays</span></p>
+      <p class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=Hummingbird+Club+1338+County+Rd+65+Evergreen+CO+80439" target="_blank" rel="noopener">1338 County Rd 65, Evergreen, CO 80439</a></p>
+    </div>
+    <div class="topright">
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="list" aria-pressed="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>List</button>
+      <button type="button" data-view="cal" aria-pressed="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendar</button>
+    </div>
+      <details class="menu" id="subscribe">
+        <summary>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 13v5M9.5 15.5h5"/></svg>
+          Subscribe to our calendar</summary>
+        <div class="menu-list">
+          <p class="menu-note">Every show, added to your calendar and kept up to date automatically.</p>
+          <a id="subGoogle" target="_blank" rel="noopener">Google Calendar</a>
+          <a id="subApple">Apple Calendar / iPhone</a>
+          <a id="subOutlook" target="_blank" rel="noopener">Outlook</a>
+          <button type="button" id="subCopy">Copy calendar link</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <section class="filters" aria-label="Filters">
+    <div class="frow"><span class="flabel">Type</span><span id="typeChips" class="frow"></span></div>
+    <div class="frow" id="whenRow"><span class="flabel">When</span><span id="rangeChips" class="frow"></span>
+      <label class="from">From <input type="date" id="from"></label></div>
+  </section>
+
+  <p class="sr" id="count" aria-live="polite"></p>
+
+  <div id="listView"></div>
+  <div id="calView" hidden></div>
+
+  <div class="foot">
+    <span>Hummingbird Club · 1338 County Rd 65, Evergreen, CO</span>
+    <span>Event listings powered by <a href="https://localbeat.com" target="_blank" rel="noopener">LocalBeat</a></span>
+  </div>
+</div>
+
+<script>
+var BUILT_IN = {"events": [{"slug": "2026-12-16-17-00-b72a5b", "title": "Guitar Night with Dave Corbus & Marcus Firillo", "desc": "Our artist in residence Dave Corbus joins Marcus Firillo for a guitar duo during Wednesday dinner at the Hummingbird.", "type": "dinner", "meal": "dinner", "start": "2026-12-16T17:00:00-07:00", "end": "2026-12-16T20:00:00-07:00", "date": "2026-12-16", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2026-12-17-17-00-5f0901", "title": "Mobius Jazz", "desc": "Thursday-night dinner jazz from our house band Mobius, a Hummingbird regular, playing as a trio.", "type": "dinner", "meal": "dinner", "start": "2026-12-17T17:00:00-07:00", "end": "2026-12-17T20:00:00-07:00", "date": "2026-12-17", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2026-12-18-17-00-2b5353", "title": "Shabbat Celebration", "desc": "A festive Shabbat dinner with music, with Tony Fiore playing.", "type": "special", "meal": "dinner", "start": "2026-12-18T17:00:00-07:00", "end": "2026-12-18T20:00:00-07:00", "date": "2026-12-18", "time": "5–8 PM", "weekly": "", "tickets": "https://www.eventbrite.com/e/2003429820524"}, {"slug": "2026-12-20-11-00-2cb257", "title": "Holiday Sale Brunch: Josie Adele Jewelry", "desc": "Shop the Josie Adele Jewelry holiday sale at brunch, with live music from 11 AM to 2 PM at the Hummingbird.", "type": "brunch", "meal": "brunch", "start": "2026-12-20T11:00:00-07:00", "end": "2026-12-20T14:00:00-07:00", "date": "2026-12-20", "time": "11 AM–2 PM", "weekly": "", "tickets": ""}, {"slug": "2026-12-23-17-00-9e5714", "title": "Guitar Night with Clint Dadian & Paul Musso", "desc": "Clint Dadian and Paul Musso bring a guitar duo to Wednesday dinner at the Hummingbird. Join us for live music with your meal.", "type": "dinner", "meal": "dinner", "start": "2026-12-23T17:00:00-07:00", "end": "2026-12-23T20:00:00-07:00", "date": "2026-12-23", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2026-12-24-14-00-fa8f03", "title": "Christmas Eve Brunch: Crisman Trio", "desc": "Celebrate Christmas Eve with brunch at the Hummingbird Club, with live music from the Crisman Trio from 2 to 5 PM.", "type": "special", "meal": "dinner", "start": "2026-12-24T14:00:00-07:00", "end": "2026-12-24T17:00:00-07:00", "date": "2026-12-24", "time": "2–5 PM", "weekly": "", "tickets": ""}, {"slug": "2026-12-26-10-00-056393", "title": "Brunch Music with Chaz DePaolo", "desc": "Chaz DePaolo plays a solo set during Saturday brunch at the Hummingbird Club, from 10 AM to 1 PM.", "type": "brunch", "meal": "brunch", "start": "2026-12-26T10:00:00-07:00", "end": "2026-12-26T13:00:00-07:00", "date": "2026-12-26", "time": "10 AM–1 PM", "weekly": "", "tickets": ""}, {"slug": "2026-12-26-17-00-223462", "title": "Live Music with Paul Lechner", "desc": "Paul Lechner plays a solo set during Saturday dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2026-12-26T17:00:00-07:00", "end": "2026-12-26T20:00:00-07:00", "date": "2026-12-26", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2026-12-27-11-00-4746b0", "title": "Brunch Piano with Bill McKay", "desc": "Bill McKay plays piano during Sunday brunch at the Hummingbird Club, from 11 AM to 2 PM.", "type": "brunch", "meal": "brunch", "start": "2026-12-27T11:00:00-07:00", "end": "2026-12-27T14:00:00-07:00", "date": "2026-12-27", "time": "11 AM–2 PM", "weekly": "", "tickets": ""}, {"slug": "2026-12-30-17-00-4e39fe", "title": "Guitar Night: Clint Dadian & Wayne Wilkinson", "desc": "Our guitarist in residence Clint Dadian is joined by Wayne Wilkinson for guitar during Wednesday dinner.", "type": "dinner", "meal": "dinner", "start": "2026-12-30T17:00:00-07:00", "end": "2026-12-30T20:00:00-07:00", "date": "2026-12-30", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2026-12-31-18-00-extra-536ffb", "title": "Boogie at the Bird: New Year's Eve East Coast Ball Drop", "desc": "Ring in New Year's Eve with Boogie at the Bird, a night of live music, bottomless daiquiris, Southern comfort food, fresh oysters, and dancing from 6 to 10 PM. The East Coast Ball Drop happens at 10 PM.", "type": "special", "meal": "dinner", "start": "2026-12-31T18:00:00-07:00", "end": "2026-12-31T21:00:00-07:00", "date": "2026-12-31", "time": "6–9 PM", "weekly": "", "tickets": "https://boogieatthebarn.com/nye-2026"}, {"slug": "2027-01-01-11-00-407fd6", "title": "New Year's Day Brunch: Exit 119", "desc": "Exit 119, a five-piece americana band with a New Orleans twist, plays New Year's Day brunch at the Hummingbird. Come ring in the new year with us.", "type": "brunch", "meal": "brunch", "start": "2027-01-01T11:00:00-07:00", "end": "2027-01-01T14:00:00-07:00", "date": "2027-01-01", "time": "11 AM–2 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-01-17-00-1ad032", "title": "New Year's Dinner with Chaz DePaolo", "desc": "Chaz DePaolo brings live music to our traditional New Orleans New Year's dinner, featuring corned beef & cabbage with black eyed peas.", "type": "special", "meal": "dinner", "start": "2027-01-01T17:00:00-07:00", "end": "2027-01-01T20:00:00-07:00", "date": "2027-01-01", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-02-17-00-7312ce", "title": "Dinner Music with Johnny T", "desc": "Johnny T plays solo guitar during Saturday dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-01-02T17:00:00-07:00", "end": "2027-01-02T20:00:00-07:00", "date": "2027-01-02", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-06-17-00-a889ea", "title": "Jazz Guitar Night with Clint Dadian", "desc": "Clint Dadian and a rotating guest guitarist play jazz guitar duos through dinner.", "type": "dinner", "meal": "dinner", "start": "2027-01-06T17:00:00-07:00", "end": "2027-01-06T20:00:00-07:00", "date": "2027-01-06", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-01-07-17-00-c46656", "title": "Mobius Jazz", "desc": "Thursday-night dinner jazz from Mobius, a Hummingbird regular.", "type": "dinner", "meal": "dinner", "start": "2027-01-07T17:00:00-07:00", "end": "2027-01-07T20:00:00-07:00", "date": "2027-01-07", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-01-08-17-00-ee7181", "title": "Dinner Music with John Earlandson", "desc": "John Earlandson plays a solo set during Friday dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-01-08T17:00:00-07:00", "end": "2027-01-08T20:00:00-07:00", "date": "2027-01-08", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-09-17-00-323035", "title": "Kismet Jazz Jam", "desc": "The Kismet open jam comes to Saturday dinner, where musicians build ensembles on the spot. Join us from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-01-09T17:00:00-07:00", "end": "2027-01-09T20:00:00-07:00", "date": "2027-01-09", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-13-17-00-2ec0c4", "title": "Jazz Guitar Night with Clint Dadian", "desc": "Clint Dadian and a rotating guest guitarist play jazz guitar duos through dinner.", "type": "dinner", "meal": "dinner", "start": "2027-01-13T17:00:00-07:00", "end": "2027-01-13T20:00:00-07:00", "date": "2027-01-13", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-01-14-17-00-dc09a1", "title": "Mobius Jazz", "desc": "Thursday-night dinner jazz from Mobius, a Hummingbird regular.", "type": "dinner", "meal": "dinner", "start": "2027-01-14T17:00:00-07:00", "end": "2027-01-14T20:00:00-07:00", "date": "2027-01-14", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-01-15-17-00-29cebf", "title": "Dinner Music with Chaz DePaolo", "desc": "Chaz DePaolo plays during Friday dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-01-15T17:00:00-07:00", "end": "2027-01-15T20:00:00-07:00", "date": "2027-01-15", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-16-17-00-77e481", "title": "Lena & the Feral Cats", "desc": "Lena & the Feral Cats, a trio, play Saturday dinner at the Hummingbird. Join us for live music with your meal.", "type": "dinner", "meal": "dinner", "start": "2027-01-16T17:00:00-07:00", "end": "2027-01-16T20:00:00-07:00", "date": "2027-01-16", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-20-17-00-fea13e", "title": "Jazz Guitar Night with Clint Dadian", "desc": "Clint Dadian and a rotating guest guitarist play jazz guitar duos through dinner.", "type": "dinner", "meal": "dinner", "start": "2027-01-20T17:00:00-07:00", "end": "2027-01-20T20:00:00-07:00", "date": "2027-01-20", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-01-21-17-00-964a61", "title": "Mobius Jazz", "desc": "Thursday-night dinner jazz from Mobius, a Hummingbird regular.", "type": "dinner", "meal": "dinner", "start": "2027-01-21T17:00:00-07:00", "end": "2027-01-21T20:00:00-07:00", "date": "2027-01-21", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-01-22-17-00-b38077", "title": "Shabbat Dinner with Live Music", "desc": "Live music accompanies our Friday Shabbat dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "special", "meal": "dinner", "start": "2027-01-22T17:00:00-07:00", "end": "2027-01-22T20:00:00-07:00", "date": "2027-01-22", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-27-17-00-dcbc8b", "title": "Guitar Night", "desc": "A guitar duo plays live during dinner at the Hummingbird Club on Wednesday evening.", "type": "dinner", "meal": "dinner", "start": "2027-01-27T17:00:00-07:00", "end": "2027-01-27T20:00:00-07:00", "date": "2027-01-27", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-01-28-17-00-c4bfd9", "title": "Mobius Jazz", "desc": "Mobius brings a trio to the Hummingbird for live music during Thursday dinner, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-01-28T17:00:00-07:00", "end": "2027-01-28T20:00:00-07:00", "date": "2027-01-28", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-01-29-17-00-11cf1c", "title": "Evergreen Songwriters in the Round: Seth Gray", "desc": "Seth Gray brings Songwriters in the Round to Friday dinner at the Hummingbird. Join us for live music with your meal.", "type": "dinner", "meal": "dinner", "start": "2027-01-29T17:00:00-07:00", "end": "2027-01-29T20:00:00-07:00", "date": "2027-01-29", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-01-30-17-00-8f8290", "title": "Dinner Music with Chaz DePaolo", "desc": "Chaz DePaolo plays during Saturday dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-01-30T17:00:00-07:00", "end": "2027-01-30T20:00:00-07:00", "date": "2027-01-30", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-02-03-17-00-e40ce9", "title": "Guitar Night", "desc": "A guitar duo plays live during Wednesday dinner at the Hummingbird Club. Join us for an evening of music with your meal.", "type": "dinner", "meal": "dinner", "start": "2027-02-03T17:00:00-07:00", "end": "2027-02-03T20:00:00-07:00", "date": "2027-02-03", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-02-04-17-00-6cf924", "title": "Mobius Trio", "desc": "Mobius, a trio, plays live music during Thursday dinner at the Hummingbird Club, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-02-04T17:00:00-07:00", "end": "2027-02-04T20:00:00-07:00", "date": "2027-02-04", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-02-06-17-00-333153", "title": "Kismet Jazz at Dinner", "desc": "Kismet Jazz brings live music to Saturday dinner, with two groups performing from 5 to 8 PM. Join us at the Hummingbird for an evening of jazz.", "type": "dinner", "meal": "dinner", "start": "2027-02-06T17:00:00-07:00", "end": "2027-02-06T20:00:00-07:00", "date": "2027-02-06", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-02-10-17-00-d3511d", "title": "Guitar Night", "desc": "A guitar duo plays during dinner at the Hummingbird Club this Wednesday evening, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-02-10T17:00:00-07:00", "end": "2027-02-10T20:00:00-07:00", "date": "2027-02-10", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-02-11-17-00-d83c38", "title": "Mobius Jazz", "desc": "Thursday-night dinner jazz from Mobius, a Hummingbird regular, performing as a trio.", "type": "dinner", "meal": "dinner", "start": "2027-02-11T17:00:00-07:00", "end": "2027-02-11T20:00:00-07:00", "date": "2027-02-11", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-02-17-17-00-ae9557", "title": "Guitar Night", "desc": "A guitar duo plays live music during dinner at the Hummingbird Club on Wednesday evening. Join us from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-02-17T17:00:00-07:00", "end": "2027-02-17T20:00:00-07:00", "date": "2027-02-17", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-02-18-17-00-8af649", "title": "Mobius Jazz", "desc": "Thursday-night dinner jazz from Mobius, a Hummingbird regular. The trio plays during dinner from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-02-18T17:00:00-07:00", "end": "2027-02-18T20:00:00-07:00", "date": "2027-02-18", "time": "5–8 PM", "weekly": "Every Thursday", "tickets": ""}, {"slug": "2027-02-19-17-00-00262c", "title": "Dinner Music with Tony Fiore", "desc": "Tony Fiore plays solo during Friday dinner at the Hummingbird Club. Join us for an evening of live music with your meal.", "type": "dinner", "meal": "dinner", "start": "2027-02-19T17:00:00-07:00", "end": "2027-02-19T20:00:00-07:00", "date": "2027-02-19", "time": "5–8 PM", "weekly": "", "tickets": ""}, {"slug": "2027-02-24-17-00-67a441", "title": "Guitar Night", "desc": "A guitar duo plays live during dinner at the Hummingbird Club this Wednesday evening, from 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-02-24T17:00:00-07:00", "end": "2027-02-24T20:00:00-07:00", "date": "2027-02-24", "time": "5–8 PM", "weekly": "Every Wednesday", "tickets": ""}, {"slug": "2027-02-26-17-00-447768", "title": "Evergreen Songwriters Circle", "desc": "Enjoy the Evergreen Songwriters Circle live during Friday dinner at the Hummingbird Club, 5 to 8 PM.", "type": "dinner", "meal": "dinner", "start": "2027-02-26T17:00:00-07:00", "end": "2027-02-26T20:00:00-07:00", "date": "2027-02-26", "time": "5–8 PM", "weekly": "", "tickets": ""}], "built": "2026-12-14T19:27:21.431573+00:00", "reserve": "https://evergreenhummingbird.com/reservations", "site": "https://localbeatandy.github.io/ecd-events-widget/hummingbird/", "location": "Hummingbird Club, 1338 County Rd 65, Evergreen, CO 80439"};
+function hbStart(DATA) {
+  var TZ = 'America/Denver';
+  var TYPES = [['all', 'All events'], ['brunch', 'Brunch music'], ['dinner', 'Dinner music'], ['special', 'Special events']];
+  var TYPE_LABEL = { brunch: 'Brunch music', dinner: 'Dinner music', special: 'Special event' };
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var DOW_LONG = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  function denverDate(d) { // YYYY-MM-DD in Denver
+    var p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+    var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+    return o.year + '-' + o.month + '-' + o.day;
+  }
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dowOf(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function utcStamp(iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+
+  var now = new Date();
+  var TODAY = denverDate(now);
+  var EVENTS = DATA.events.filter(function (e) { return new Date(e.end) > now; });
+
+  // date ranges: weekend, next 7 days, and each month that has events
+  var dw = dowOf(TODAY); // weekend = Fri-Sun; from today if it's already the weekend
+  var wkStart = dw === 0 || dw >= 5 ? TODAY : addDays(TODAY, 5 - dw);
+  var wkEnd = dw === 0 ? TODAY : addDays(TODAY, 7 - dw);
+  var RANGES = [['upcoming', 'All upcoming', null, null], ['weekend', 'This weekend', wkStart, wkEnd], ['week', 'Next 7 days', TODAY, addDays(TODAY, 6)]];
+  var seenM = {};
+  EVENTS.forEach(function (e) { var m = e.date.slice(0, 7); if (!seenM[m] && Object.keys(seenM).length < 3) seenM[m] = 1; });
+  Object.keys(seenM).forEach(function (m) {
+    if (m === TODAY.slice(0, 7)) return;
+    RANGES.push([m, MONTHS[+m.slice(5) - 1], m + '-01', m + '-31']);
+  });
+
+  var state = { view: 'list', type: 'all', range: 'upcoming', from: '', month: TODAY.slice(0, 7), sel: '' };
+  try { var v = sessionStorage.getItem('hb-view'); if (v === 'cal' || v === 'list') state.view = v; } catch (e) {}
+
+  function okType(e, t) { return t === 'all' || e.type === t || (e.type === 'special' && e.meal === t); }
+  function okRange(e, rid) {
+    if (state.view === 'cal') return e.date.slice(0, 7) === state.month;
+    if (rid === 'from') return e.date >= (state.from || TODAY);
+    var r = RANGES.filter(function (x) { return x[0] === rid; })[0];
+    return !r || !r[2] || (e.date >= r[2] && e.date <= r[3]);
+  }
+  function visible() {
+    return EVENTS.filter(function (e) {
+      return okType(e, state.type) && (state.view === 'cal' || okRange(e, state.range));
+    });
+  }
+  function countFor(key, id) {
+    return EVENTS.filter(function (e) {
+      return key === 'type' ? okType(e, id) && okRange(e, state.range) : okType(e, state.type) && okRange(e, id);
+    }).length;
+  }
+
+  // ---------- add to calendar
+  function calMenu(e) {
+    var details = e.desc + (e.tickets ? '\n\nTickets: ' + e.tickets : '\n\nReserve a table: ' + DATA.reserve);
+    var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(e.title) +
+      '&dates=' + utcStamp(e.start) + '/' + utcStamp(e.end) +
+      '&details=' + encodeURIComponent(details) +
+      '&location=' + encodeURIComponent(DATA.location) + '&ctz=' + encodeURIComponent(TZ);
+    var o = 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent' +
+      '&subject=' + encodeURIComponent(e.title) +
+      '&startdt=' + encodeURIComponent(new Date(e.start).toISOString()) +
+      '&enddt=' + encodeURIComponent(new Date(e.end).toISOString()) +
+      '&body=' + encodeURIComponent(details) + '&location=' + encodeURIComponent(DATA.location);
+    var ics = e.ics || (DATA.site + 'e/' + e.slug + '.ics');
+    return '<details class="menu"><summary aria-label="Add ' + esc(e.title) + ' to your calendar">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M12 12v6M9 15h6"/></svg>' +
+      'Add to calendar</summary><div class="menu-list">' +
+      '<a href="' + esc(g) + '" target="_blank" rel="noopener">Google Calendar</a>' +
+      '<a href="' + esc(ics) + '" download>Apple Calendar / iPhone</a>' +
+      '<a href="' + esc(ics) + '" download>Outlook (desktop)</a>' +
+      '<a href="' + esc(o) + '" target="_blank" rel="noopener">Outlook.com</a>' +
+      '</div></details>';
+  }
+
+  function card(e) {
+    var d = new Date(e.date + 'T12:00:00Z');
+    var today = e.date === TODAY;
+    var action = e.tickets
+      ? '<a class="btn" href="' + esc(e.tickets) + '" target="_blank" rel="noopener">Get tickets</a>'
+      : '<a class="btn" href="' + esc(DATA.reserve) + '" target="_top">Reserve a table</a>';
+    return '<article class="card' + (today ? ' today' : '') + '">' +
+      '<div class="datebox" aria-hidden="true"><span class="m">' + MONTHS[d.getUTCMonth()].slice(0, 3).toUpperCase() + '</span>' +
+      '<span class="d">' + d.getUTCDate() + '</span><span class="w">' + DOW[d.getUTCDay()] + '</span></div>' +
+      '<div class="body"><div class="titlerow">' + (today ? '<span class="tonight">' + (e.type === 'brunch' ? 'TODAY' : 'TONIGHT') + '</span>' : '') +
+      '<h3>' + esc(e.title) + '</h3></div>' +
+      '<div class="meta"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+      DOW_LONG[d.getUTCDay()] + '<span class="sr">, ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + '</span> · ' + esc(e.time) + '</span>' +
+      (e.type === 'special' && e.meal ? '<span class="tag t-' + e.meal + '">' + TYPE_LABEL[e.meal] + '</span>' : '') +
+      '<span class="tag t-' + e.type + '">' + TYPE_LABEL[e.type] + '</span>' +
+      (e.weekly ? '<span class="weekly"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>' + esc(e.weekly) + '</span>' : '') +
+      '</div>' + (e.desc ? '<p class="desc">' + esc(e.desc) + '</p>' : '') + '</div>' +
+      '<div class="actions">' + action + calMenu(e) + '</div></article>';
+  }
+
+  function renderList(list) {
+    if (!list.length) return '<div class="empty"><p>Nothing on the books yet</p><p>Try another type or date, or check back soon.</p></div>';
+    var out = '', cur = '';
+    list.forEach(function (e) {
+      var m = MONTHS[+e.date.slice(5, 7) - 1] + ' ' + e.date.slice(0, 4);
+      if (m !== cur) { if (cur) out += '</div></section>'; out += '<section class="month"><div class="mhead"><h2>' + m + '</h2></div><div class="cards">'; cur = m; }
+      out += card(e);
+    });
+    return out + '</div></section>';
+  }
+
+  function renderCal(list) {
+    var months = EVENTS.map(function (e) { return e.date.slice(0, 7); });
+    var first = TODAY.slice(0, 7), last = months.length ? months[months.length - 1] : first;
+    var m = state.month, y = +m.slice(0, 4), mo = +m.slice(5) - 1;
+    var start = new Date(Date.UTC(y, mo, 1)), days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    var byDay = {};
+    list.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
+    var h = '<div class="calhead"><div class="calnav"><button class="navbtn" data-nav="-1" aria-label="Previous month"' + (m <= first ? ' disabled' : '') + '>‹</button>' +
+      '<h2>' + MONTHS[mo] + ' ' + y + '</h2><button class="navbtn" data-nav="1" aria-label="Next month"' + (m >= last ? ' disabled' : '') + '>›</button></div></div>';
+    h += '<div class="grid" role="grid">' + DOW.map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
+    for (var i = 0; i < start.getUTCDay(); i++) h += '<div class="day out"></div>';
+    for (var d = 1; d <= days; d++) {
+      var iso = m + '-' + (d < 10 ? '0' : '') + d, evs = byDay[iso] || [];
+      var cls = 'day' + (evs.length ? ' has' : '') + (iso === TODAY ? ' today' : '') + (iso === state.sel ? ' sel' : '') + (iso < TODAY ? ' past' : '');
+      var lab = MONTHS[mo] + ' ' + d + (evs.length ? ': ' + evs.map(function (e) { return e.title; }).join(', ') : ': no events');
+      h += '<' + (evs.length ? 'button type="button" data-day="' + iso + '"' : 'div') + ' class="' + cls + '" aria-label="' + esc(lab) + '">' +
+        '<span class="num">' + d + '</span>' +
+        evs.map(function (e) { return '<span class="pill t-' + e.type + '"><span>' + esc(e.title) + '</span></span>'; }).join('') +
+        '<span class="dots">' + evs.map(function (e) { return '<i class="t-' + e.type + '"></i>'; }).join('') + '</span>' +
+        '</' + (evs.length ? 'button' : 'div') + '>';
+    }
+    h += '</div>';
+    if (state.sel && byDay[state.sel]) {
+      h += '<div class="dayevents cards">' + byDay[state.sel].map(card).join('') + '</div>';
+    } else {
+      h += '<p class="closed">Tap a day to see its events.</p>';
+    }
+    return h;
+  }
+
+  function chips(el, items, key) {
+    el.innerHTML = items.map(function (t) {
+      var n = countFor(key, t[0]);
+      return '<button type="button" class="chip' + (n ? '' : ' zero') + '" data-' + key + '="' + t[0] + '" aria-pressed="' + (state[key] === t[0]) + '">' +
+        t[1] + '<span class="n" aria-label="(' + n + ' events)">' + n + '</span></button>';
+    }).join('');
+  }
+
+  function render() {
+    var list = visible();
+    chips(document.getElementById('typeChips'), TYPES, 'type');
+    chips(document.getElementById('rangeChips'), RANGES, 'range');
+    document.getElementById('whenRow').hidden = state.view === 'cal';
+    document.getElementById('from').value = state.range === 'from' ? state.from : '';
+    document.querySelectorAll('.views button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === state.view); });
+    var lv = document.getElementById('listView'), cv = document.getElementById('calView');
+    lv.hidden = state.view !== 'list'; cv.hidden = state.view !== 'cal';
+    if (state.view === 'list') {
+      lv.innerHTML = renderList(list);
+      document.getElementById('count').textContent = list.length + (list.length === 1 ? ' event' : ' events');
+    } else {
+      cv.innerHTML = renderCal(list);
+      var n = list.filter(function (e) { return e.date.slice(0, 7) === state.month; }).length;
+      document.getElementById('count').textContent = n + (n === 1 ? ' event' : ' events') + ' in ' + MONTHS[+state.month.slice(5) - 1];
+    }
+    postHeight();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button');
+    // close other open menus
+    document.querySelectorAll('details[open]').forEach(function (d) { if (!d.contains(ev.target)) d.open = false; });
+    if (!t) return;
+    if (t.dataset.view) { state.view = t.dataset.view; try { sessionStorage.setItem('hb-view', state.view); } catch (e) {} render(); }
+    else if (t.dataset.type) { state.type = t.dataset.type; render(); }
+    else if (t.dataset.range) { state.range = t.dataset.range; state.from = ''; render(); }
+    else if (t.dataset.nav) {
+      var y = +state.month.slice(0, 4), m = +state.month.slice(5) - 1 + (+t.dataset.nav);
+      var d = new Date(Date.UTC(y, m, 1)); state.month = d.toISOString().slice(0, 7); state.sel = ''; render();
+    } else if (t.dataset.day) { state.sel = state.sel === t.dataset.day ? '' : t.dataset.day; render(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') document.querySelectorAll('details[open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+  });
+  document.addEventListener('toggle', postHeight, true);
+  var burger = document.getElementById('burger'), mob = document.getElementById('siteMobile');
+  burger.addEventListener('click', function () {
+    var open = mob.hidden; mob.hidden = !open; burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu'); postHeight();
+  });
+  document.getElementById('from').addEventListener('change', function (ev) {
+    state.range = ev.target.value ? 'from' : 'upcoming'; state.from = ev.target.value; render();
+  });
+
+  // subscribe links
+  var feed = (DATA.icsAll || (DATA.site + 'hummingbird.ics')).replace(/^https?:/, '');
+  document.getElementById('subGoogle').href = 'https://calendar.google.com/calendar/render?cid=' + encodeURIComponent('webcal:' + feed);
+  document.getElementById('subApple').href = 'webcal:' + feed;
+  document.getElementById('subOutlook').href = 'https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent('https:' + feed) + '&name=' + encodeURIComponent('Hummingbird Club live music');
+  document.getElementById('subCopy').addEventListener('click', function () {
+    var b = this, url = 'https:' + feed;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () {
+      b.textContent = 'Link copied ✓';
+    }, function () { window.prompt('Copy this calendar link:', url); });
+  });
+
+  // when embedded in an iframe, tell the parent page how tall we are
+  function postHeight() {
+    if (window.parent === window) return;
+    var h = document.documentElement.scrollHeight + 160; // room for an open menu
+    try { window.parent.postMessage({ hummingbirdEventsHeight: h }, '*'); } catch (e) {}
+  }
+  window.addEventListener('resize', postHeight);
+  document.fonts && document.fonts.ready.then(postHeight);
+
+  render();
+}
+
+/* Events come live from the Hummingbird publisher. If the feed can't be reached, the copy built into this page is used. */
+(function () {
+  var FEED_URL = "https://script.google.com/macros/s/AKfycbyYgvR1hax19LC7-DIicr2jYKOK29is2vRcD6zyPEYhnJjJi3Vshcqfq7caSMYZazHWPw/exec";
+  var started = false;
+  function go(f) {
+    if (started) return; started = true;
+    // The closed-days line follows the publisher's Hours & Dates page.
+    if (f && f.hours && f.hours.closedLine) { var cl = document.querySelector('[data-closed-line]'); if (cl) cl.textContent = f.hours.closedLine; }
+    hbStart(f ? { events: f.events, built: f.built, icsAll: f.icsAll, reserve: BUILT_IN.reserve, site: BUILT_IN.site, location: BUILT_IN.location } : BUILT_IN);
+  }
+  setTimeout(function () { go(null); }, 8000);
+  if (!/^https:/.test(FEED_URL)) { go(null); return; }
+  fetch(FEED_URL, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (f) { go(f && Array.isArray(f.events) ? f : null); }, function () { go(null); });
+})();
+</script>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+</body>
+</html>
