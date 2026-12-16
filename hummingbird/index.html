@@ -231,7 +231,7 @@ details.menu > summary:hover, details.menu[open] > summary { border-color: var(-
   <div class="top">
     <div>
       <h1>Hummingbird Club Live Music &amp; Events</h1>
-      <p class="sub">Brunch sets Sat–Sun 11–2 · Dinner music Wed–Sat 5–8 · Closed Mondays and Tuesdays</p>
+      <p class="sub">Brunch sets Sat–Sun 11–2 · Dinner music Wed–Sat 5–8 · <span data-closed-line>Closed Mondays and Tuesdays</span></p>
       <p class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=Hummingbird+Club+1338+County+Rd+65+Evergreen+CO+80439" target="_blank" rel="noopener">1338 County Rd 65, Evergreen, CO 80439</a></p>
     </div>
     <div class="topright">
@@ -499,6 +499,8 @@ function hbStart(DATA) {
   var started = false;
   function go(f) {
     if (started) return; started = true;
+    // The closed-days line follows the publisher's Hours & Dates page.
+    if (f && f.hours && f.hours.closedLine) { var cl = document.querySelector('[data-closed-line]'); if (cl) cl.textContent = f.hours.closedLine; }
     hbStart(f ? { events: f.events, built: f.built, icsAll: f.icsAll, reserve: BUILT_IN.reserve, site: BUILT_IN.site, location: BUILT_IN.location } : BUILT_IN);
   }
   setTimeout(function () { go(null); }, 8000);
