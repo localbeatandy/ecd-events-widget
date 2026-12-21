@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reserve a table | Hummingbird Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&display=swap" rel="stylesheet">
+<!--
+  Header-less reservation form for embedding in the Toast website (Code block iframe).
+  Same form and same rules as the Reservations page of the website mockup.
+
+  Settings:
+    FEED_URL     the Hummingbird publisher feed (opening hours and special dates).
+    RESERVE_URL  the Google Apps Script web app that books the table.
+  Optional: add ?date=2026-12-31&time=18:00 to the embed address to pre-select a date and time.
+-->
+<style>
+:root{
+  color-scheme:dark;
+  --ground:#0D0D0D; --card:#1A1A1A; --line:#2c2a2b; --cream:#F7F1E3; --muted:#b9b1a3;
+  --magenta:#C228B2; --magenta-hi:#d640c6;
+  --display:"Bree Serif", Georgia, "Times New Roman", serif;
+  --body:system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--cream);font-family:var(--body);font-size:17px;line-height:1.6}
+a{color:var(--cream)}
+h1{font-family:var(--display);font-weight:400;line-height:1.15;margin:0;font-size:clamp(2.2rem,5.4vw,3.4rem)}
+p{margin:0}
+.wrap{max-width:800px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:18px}
+.lead{color:var(--muted)}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.btn{display:inline-block;background:var(--magenta);color:#fff;text-decoration:none;border:0;border-radius:999px;padding:11px 22px;font:600 1rem var(--body);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--magenta-hi)}
+.btn:disabled{opacity:.6;cursor:default}
+form.f{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+form.f label{display:grid;gap:5px;font-size:.88rem;color:var(--muted)}
+form.f .full{grid-column:1/-1}
+input,select,textarea{font:inherit;color:var(--cream);background:var(--ground);border:1px solid #4a4548;border-radius:9px;padding:10px 12px;width:100%}
+.fld{position:relative;display:grid;gap:5px;font-size:.88rem;color:var(--muted);align-content:start}
+#r-date-show{cursor:pointer}
+.cal{position:absolute;z-index:30;top:100%;left:0;margin-top:6px;width:292px;max-width:calc(100vw - 60px);background:var(--card);border:1px solid #4a4548;border-radius:12px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.6);color:var(--cream)}
+.cal[hidden]{display:none}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-family:var(--display);font-size:1.05rem}
+.cal-head button{background:none;border:1px solid var(--line);color:var(--cream);border-radius:8px;width:34px;height:32px;font-size:1.1rem;cursor:pointer}
+.cal-head button:disabled{opacity:.3;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-grid span{font-size:.72rem;color:var(--muted);padding:2px 0}
+.cal-grid button{background:none;border:0;color:var(--cream);border-radius:8px;height:34px;font:inherit;font-size:.92rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal-grid button:hover:not(:disabled){background:rgba(247,241,227,.12)}
+.cal-grid button:disabled{color:#5d5759;cursor:default;text-decoration:line-through}
+.cal-grid button.sel{background:var(--magenta);color:#fff}
+.cal-grid button.today{box-shadow:inset 0 0 0 1px var(--muted)}
+.cal-note{font-size:.74rem;color:var(--muted);margin-top:8px}
+.hint{font-size:.86rem;color:var(--muted);margin:0}
+fieldset.opt{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));min-width:0}
+fieldset.opt legend{font-size:.84rem;color:var(--muted);padding:0 6px}
+form.f label.chk{display:flex;flex-direction:row;align-items:center;gap:9px;color:var(--cream);font-size:.92rem}
+.chk-row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 32px}
+form.f label.chk input{width:18px;height:18px;flex:none;accent-color:var(--magenta);padding:0}
+.hp{position:absolute !important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.result{display:none;border:1px solid var(--magenta);border-radius:10px;padding:12px 14px}
+.result.on{display:block}
+.tixnote{margin:0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid #C228B2;border-radius:8px;font-size:.95rem}
+.tixnote a{font-weight:700;color:#e879d9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><h1>Reserve a table</h1><p class="lead">Tell us when you are coming and we will hold a table.</p></div>
+  <div class="card">
+    <form class="f" id="reserveForm">
+      <label class="hp" aria-hidden="true">Leave this field empty<input id="r-website" tabindex="-1" autocomplete="off"></label>
+      <label>Name<input id="r-name" required autocomplete="name"></label>
+      <label>Email<input id="r-email" type="email" required autocomplete="email"></label>
+      <label>Cell (optional)<input id="r-phone" type="tel" autocomplete="tel"></label>
+      <label>Party size<select id="r-size"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+      <div class="fld"><label for="r-date-show">Date</label><input id="r-date-show" type="text" readonly placeholder="Choose a date" aria-haspopup="dialog" aria-expanded="false"><input id="r-date" type="hidden"><div class="cal" id="r-cal" role="dialog" aria-label="Choose a date" hidden></div></div>
+      <label>Time<select id="r-time" required><option value="">Choose a time</option></select></label>
+      <p class="full tixnote" id="r-tix" hidden></p>
+      <p class="full hint">Parties over 10, please call the hostess stand at (303) 674-3226.</p>
+      <fieldset class="full opt">
+        <legend>Optional, if it helps us seat you</legend>
+        <label>Seating<select id="r-seat"><option value="">No preference</option><option>Inside</option><option>Patio</option><option>Near the band</option></select></label>
+        <label>Occasion<input id="r-occasion" placeholder="Birthday, anniversary..."></label>
+        <div class="chk-row"><label class="chk"><input type="checkbox" id="r-dog"> We are bringing a dog</label><label class="chk"><input type="checkbox" id="r-highchair"> We need a high chair</label></div>
+      </fieldset>
+      <label class="full">Anything else we should know?<textarea id="r-notes" rows="3"></textarea></label>
+      <label class="chk full"><input type="checkbox" id="r-remember" checked> Remember my name, email and cell on this device</label>
+      <label class="chk full"><input type="checkbox" id="r-news"> Send me news about music and specials by email or text</label>
+      <div class="full"><button class="btn" type="submit">Reserve my table</button></div>
+      <p class="full hint">You'll get a confirmation by email. To change or cancel, email <a href="mailto:reservations@evergreenhummingbird.com">reservations@evergreenhummingbird.com</a> or call <a href="tel:+13036743226">(303) 674-3226</a>.</p>
+      <div class="result full" id="r-result" role="status"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  var FEED_URL="https://script.google.com/macros/s/AKfycbyYgvR1hax19LC7-DIicr2jYKOK29is2vRcD6zyPEYhnJjJi3Vshcqfq7caSMYZazHWPw/exec";
+  var RESERVE_URL="https://script.google.com/macros/s/AKfycbxxMMozV_JZJ5rYI5v_A3ViiYr4dRVRwh9QPQpsgbf-53Oc8LO_3vhT-M2DdqzpWVo/exec";
+  var MAX_DAYS=60;
+
+  // Opening hours. This built-in copy is replaced by the publisher's hours as soon as the feed loads.
+  var HRS={week:[{open:true,from:"09:00",to:"14:00"},{open:false},{open:false},{open:true,from:"09:00",to:"20:00"},{open:true,from:"09:00",to:"20:00"},{open:true,from:"09:00",to:"20:00"},{open:true,from:"09:00",to:"20:00"}],
+    specials:[{date:"2026-12-25",open:false,label:"Christmas Day"},{date:"2026-12-26",open:true,from:"10:00",to:"20:00",label:"Day after Christmas"}],
+    closedLine:"Closed Mondays and Tuesdays"};
+  var $=function(id){return document.getElementById(id);};
+  var pad=function(n){return ("0"+n).slice(-2);};
+  var clk=function(t){var a=String(t||"").split(":"),h=+a[0],m=+a[1];return (h%12||12)+(m?":"+pad(m):"")+(h<12?" AM":" PM");};
+  var rangesOf=function(o){return o&&o.open?(Array.isArray(o.ranges)&&o.ranges.length?o.ranges:[{from:o.from,to:o.to,book:true}]):[];};
+  var dowOf=function(iso){var p=iso.split("-");return new Date(+p[0],+p[1]-1,+p[2]).getDay();};
+  var hoursFor=function(iso){var sp=null;HRS.specials.forEach(function(x){if(x.date===iso)sp=x;});var w=sp||HRS.week[dowOf(iso)]||{open:false};return {open:!!w.open,ranges:rangesOf(w),label:sp?(sp.label||""):"",tickets:sp&&/^https?:\/\//.test(sp.tickets||"")?sp.tickets:""};};
+  var toMin=function(t){var a=String(t||"").split(":");return (+a[0])*60+(+a[1]||0);};
+  var escA=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+
+  var rd=$("r-date"),rt=$("r-time"),rs=$("r-date-show"),cal=$("r-cal"),BLOCKED={};
+  var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"],DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  // Times run every half hour from opening to one hour before closing.
+  var fillTimes=function(){
+    var v=rd.value,keep=rt.value,tn=$("r-tix");tn.hidden=true;tn.innerHTML="";
+    if(!v){rt.innerHTML='<option value="">Choose a date first</option>';return;}
+    if(BLOCKED[v]){rt.innerHTML='<option value="">'+escA(BLOCKED[v])+'</option>';return;}
+    var hz=hoursFor(v);
+    if(!hz.open){rt.innerHTML='<option value="">Closed that day'+(hz.label?" ("+escA(hz.label)+")":"")+'</option>';return;}
+    var h="",n=new Date(),isToday=v===n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate());
+    var nowMin=Math.ceil((n.getHours()*60+n.getMinutes()+n.getSeconds()/60)/30)*30,bookable=0,calls=[];
+    hz.ranges.forEach(function(rg){
+      if(rg.book===false){calls.push(clk(rg.from)+" – "+clk(rg.to));return;}
+      bookable++;
+      var first=toMin(rg.from),last=toMin(rg.to)-60;
+      if(isToday)first=Math.max(first,nowMin);
+      for(var m=first;m<=last;m+=30){
+        var hh=Math.floor(m/60),mm=m%60,val=pad(hh)+":"+pad(mm),lab=((hh+11)%12+1)+":"+pad(mm)+(hh<12?" AM":" PM");
+        h+='<option value="'+val+'"'+(val===keep?" selected":"")+'>'+lab+'</option>';
+      }
+    });
+    var tix=hz.tickets;
+    var callOpts=calls.map(function(c){return '<option value="" disabled>'+c+(tix?': ticketed event (see below)':': call (303) 674-3226 to reserve')+'</option>';}).join("");
+    if(tix&&calls.length){tn.hidden=false;tn.innerHTML=calls.join(" and ")+' is a ticketed event. <a href="'+escA(tix)+'" target="_blank" rel="noopener">Get tickets</a>';}
+    if(!bookable){rt.innerHTML='<option value="">Online reservations closed that day</option>'+callOpts;return;}
+    rt.innerHTML=h?'<option value="">Choose a time</option>'+h+callOpts:'<option value="">No times left today</option>'+callOpts;
+  };
+
+  // Date picker: an in-page calendar, so it works the same in every browser.
+  var t0=new Date();t0.setHours(0,0,0,0);
+  var view=new Date(t0.getFullYear(),t0.getMonth(),1);
+  var iso=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+  var maxDate=function(){var d=new Date(t0.getTime());d.setDate(d.getDate()+MAX_DAYS);return d;};
+  var drawCal=function(){
+    var y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+    var maxD=maxDate(),atStart=y===t0.getFullYear()&&m===t0.getMonth(),atEnd=y===maxD.getFullYear()&&m===maxD.getMonth();
+    var h='<div class="cal-head"><button type="button" data-nav="-1" aria-label="Previous month"'+(atStart?" disabled":"")+'>&lsaquo;</button><span>'+MONTHS[m]+" "+y+'</span><button type="button" data-nav="1" aria-label="Next month"'+(atEnd?" disabled":"")+'>&rsaquo;</button></div><div class="cal-grid">';
+    DAYS.forEach(function(d){h+="<span>"+d.charAt(0)+"</span>";});
+    for(var i=0;i<first;i++)h+="<span></span>";
+    for(var d=1;d<=n;d++){
+      var dt=new Date(y,m,d),v=iso(dt),off=dt<t0||dt>maxD||!hoursFor(v).ranges.some(function(rg){return rg.book!==false;})||BLOCKED[v];
+      h+='<button type="button" data-day="'+v+'"'+(off?" disabled":"")+' class="'+(v===rd.value?"sel ":"")+(dt.getTime()===t0.getTime()?"today":"")+'" aria-label="'+DAYS[dt.getDay()]+", "+MONTHS[m]+" "+d+(off?", not available":"")+'">'+d+"</button>";
+    }
+    var cl=HRS.closedLine||"";
+    cal.innerHTML=h+'</div><div class="cal-note">'+escA(cl&&cl.indexOf("Closed ")===0?cl+", holidays":"Closed holidays")+' and private-event days. Book up to '+MAX_DAYS+' days ahead.</div>';
+  };
+  var setDate=function(v){
+    rd.value=v;var p=v.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]);
+    rs.value=DAYS[dt.getDay()]+", "+MONTHS[dt.getMonth()]+" "+dt.getDate()+", "+dt.getFullYear();
+    fillTimes();
+  };
+  var openCal=function(o){cal.hidden=!o;rs.setAttribute("aria-expanded",String(o));if(o){if(rd.value){var p=rd.value.split("-");view=new Date(+p[0],+p[1]-1,1);}drawCal();}};
+  rs.addEventListener("click",function(){openCal(cal.hidden);});
+  rs.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "||e.key==="ArrowDown"){e.preventDefault();openCal(true);}});
+  cal.addEventListener("click",function(e){
+    e.stopPropagation();
+    var nav=e.target.closest("[data-nav]"),day=e.target.closest("[data-day]");
+    if(nav){view=new Date(view.getFullYear(),view.getMonth()+(+nav.dataset.nav),1);drawCal();return;}
+    if(day&&!day.disabled){setDate(day.dataset.day);openCal(false);rt.focus();}
+  });
+  document.addEventListener("click",function(e){if(!cal.hidden&&!e.target.closest(".fld"))openCal(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!cal.hidden){openCal(false);rs.focus();}});
+  fillTimes();
+
+  // Optional pre-selection from the embed address: ?date=YYYY-MM-DD&time=HH:MM
+  var want=null;
+  try{var qs=new URLSearchParams(location.search),qd=qs.get("date"),qt=qs.get("time");if(/^\d{4}-\d{2}-\d{2}$/.test(qd||""))want={d:qd,t:/^\d{2}:\d{2}$/.test(qt||"")?qt:""};}catch(err){}
+  var applyWant=function(){
+    if(!want)return;
+    var p=want.d.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]);
+    if(dt<t0||dt>maxDate()||BLOCKED[want.d]||!hoursFor(want.d).open)return;
+    setDate(want.d);
+    if(want.t&&[].some.call(rt.options,function(o){return o.value===want.t;}))rt.value=want.t;
+  };
+  applyWant();
+
+  // Live opening hours from the publisher.
+  fetch(FEED_URL,{cache:"no-store"}).then(function(r){return r.json();}).then(function(f){
+    var h=f&&f.hours;
+    if(!h||!Array.isArray(h.week)||h.week.length!==7)return;
+    HRS={week:h.week,specials:Array.isArray(h.specials)?h.specials:[],closedLine:h.closedLine||""};
+    if(!cal.hidden)drawCal();
+    if(rd.value)fillTimes();else applyWant();
+  }).catch(function(){});
+
+  // Days blocked on the reservations calendar (all-day "Closed" or "Private" entries) are greyed out too.
+  fetch(RESERVE_URL,{credentials:"omit"}).then(function(x){return x.json();}).then(function(j){
+    (j.blocked||[]).forEach(function(d){BLOCKED[d]="Not available that day";});
+    if(!cal.hidden)drawCal();fillTimes();
+  }).catch(function(){});
+
+  // Returning guests: keep name, email and cell on this device only, if they leave the box ticked.
+  var KEEP=["r-name","r-email","r-phone"];
+  var remember=function(){try{if($("r-remember").checked){var o={};KEEP.forEach(function(id){o[id]=$(id).value;});localStorage.setItem("hbReserve",JSON.stringify(o));}else{localStorage.removeItem("hbReserve");}}catch(err){}};
+  var recall=function(){try{var o=JSON.parse(localStorage.getItem("hbReserve")||"null");if(o)KEEP.forEach(function(id){if(o[id])$(id).value=o[id];});}catch(err){}};
+  recall();
+
+  var f=$("reserveForm"),r=$("r-result");
+  var say=function(t){r.textContent=t;r.classList.add("on");r.scrollIntoView({block:"nearest"});};
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    remember();
+    if(!rd.value){say("Please choose a date.");return;}
+    if(!rt.value){say("Please choose a time.");return;}
+    var v=function(id){return $(id).value.trim();},ck=function(id){return $(id).checked;};
+    var btn=f.querySelector("button[type=submit]");
+    var data={name:v("r-name"),email:v("r-email"),phone:v("r-phone"),size:v("r-size"),date:v("r-date"),time:v("r-time"),seat:v("r-seat"),occasion:v("r-occasion"),highchair:ck("r-highchair"),dog:ck("r-dog"),news:ck("r-news"),notes:v("r-notes"),website:v("r-website")};
+    btn.disabled=true;say("Booking your table...");
+    fetch(RESERVE_URL,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})
+      .then(function(x){return x.json();})
+      .then(function(j){
+        if(j&&j.ok){f.reset();rd.value="";rs.value="";fillTimes();recall();say("Thanks, "+data.name+". Your table for "+data.size+" is reserved for "+j.when+". A confirmation is on its way to your email.");}
+        else{say((j&&j.error)||"Something went wrong. Please call (303) 674-3226.");}
+      })
+      .catch(function(){say("We could not book your table. Please call (303) 674-3226.");})
+      .then(function(){btn.disabled=false;});
+  });
+})();
+</script>
+</body>
+</html>
